@@ -22,5 +22,7 @@ fi
 
 # Generates the Xcode config (and runs `pod install` if there is a Podfile)
 # without building. Xcode Cloud does the archive and signing itself.
+# Set MESSAGES_API_BASE_URL in the Xcode Cloud workflow to turn on message sync.
 flutter build ios --config-only --release --no-codesign \
-  --build-number="${CI_BUILD_NUMBER:-1}"
+  --build-number="${CI_BUILD_NUMBER:-1}" \
+  --dart-define=MESSAGES_API_BASE_URL="${MESSAGES_API_BASE_URL:-}"

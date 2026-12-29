@@ -1,0 +1,99 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:sqlite3/common.dart';
+
+import '../../features/notifications/domain/notification_schedule.dart';
+
+part 'app_database.g.dart';
+
+@DataClassName('MessageRow')
+class Messages extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  /// How many times the message has been shown. The messages with the lowest
+  /// count are the ones still waiting to be shown in the current cycle.
+  IntColumn get shownCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastShownAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A notification waiting to be delivered.
+@DataClassName('PlannedSlotRow')
+class PlannedSlots extends Table {
+  DateTimeColumn get notifyAt => dateTime()();
+
+  /// Null for the final notification, which invites the user back to the app.
+  TextColumn get messageId => text().nullable().references(Messages, #id)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {notifyAt};
+}
+
+/// A table with exactly one row.
+@DataClassName('AppSettingsRow')
+class AppSettings extends Table {
+  IntColumn get id => integer().withDefault(const Constant(0))();
+  TextColumn get schedule => textEnum<NotificationSchedule>().withDefault(
+    Constant(NotificationSchedule.angelTimes.name),
+  )();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  BoolColumn get permissionRequested =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get promptDismissed =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Messages, PlannedSlots, AppSettings])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  /// Opens the on-device database. The app and the background task each run in
+  /// their own isolate, so the connection has to be safe to share.
+  AppDatabase.onDevice()
+    : super(
+        driftDatabase(
+          name: 'angel_messages',
+          native: const DriftNativeOptions(
+            shareAcrossIsolates: true,
+            setup: _configureConnection,
+          ),
+        ),
+      );
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await into(appSettings).insert(const AppSettingsCompanion());
+    },
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  /// Runs [action] in a transaction that holds the write lock from the start,
+  /// so nothing it reads can be changed by the background task before it
+  /// writes.
+  Future<T> writeTransaction<T>(Future<T> Function() action) {
+    return transaction(() async {
+      await customStatement('UPDATE app_settings SET id = id');
+      return action();
+    });
+  }
+}
+
+/// The background task may use a separate Flutter engine, where drift cannot
+/// share its connection. SQLite then has to wait for the other side's lock.
+void _configureConnection(CommonDatabase db) {
+  db.execute('PRAGMA busy_timeout = 5000');
+  db.execute('PRAGMA journal_mode = WAL');
+}

@@ -1,0 +1,83 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../core/time/clock.dart';
+import '../../messages/application/message_providers.dart';
+import '../domain/notification_schedule.dart';
+import 'notification_providers.dart';
+
+part 'app_refresher.g.dart';
+
+/// Keeps messages, notifications and the screens up to date while the app is
+/// open.
+@Riverpod(keepAlive: true)
+class AppRefresher extends _$AppRefresher {
+  Timer? _nextSlotTimer;
+
+  @override
+  void build() => ref.onDispose(() => _nextSlotTimer?.cancel());
+
+  /// Called when the app is opened or returns to the foreground.
+  Future<void> onAppOpened() async {
+    await refresh();
+    if (!ref.mounted) return;
+    // The queue is already filled from stored messages, so a slow or missing
+    // connection does not hold anything up.
+    final synced = await ref.read(messageSyncServiceProvider).syncIfDue();
+    if (synced && ref.mounted) await refresh();
+  }
+
+  /// Marks past slots as shown, refills the queue and updates the screens.
+  Future<void> refresh() async {
+    final planner = ref.read(notificationPlannerProvider);
+    try {
+      await planner.refill();
+    } on Exception catch (error, stackTrace) {
+      // Reading messages has to keep working if notifications do not.
+      developer.log(
+        'Could not refill the notification queue',
+        name: 'notifications',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(currentMessageProvider)
+      ..invalidate(notificationStatusProvider)
+      ..invalidate(settingsProvider);
+
+    final next = await planner.nextSlot();
+    if (next == null || !ref.mounted) return;
+    final wait = next.difference(ref.read(clockProvider)());
+    _nextSlotTimer?.cancel();
+    _nextSlotTimer = Timer(
+      (wait.isNegative ? Duration.zero : wait) + const Duration(seconds: 1),
+      () => unawaited(refresh()),
+    );
+  }
+
+  Future<void> setSchedule(NotificationSchedule schedule) async {
+    await ref.read(settingsRepositoryProvider).setSchedule(schedule);
+    if (ref.mounted) await refresh();
+  }
+
+  /// Shows the system permission prompt and returns whether it was granted.
+  Future<bool> requestPermission() async {
+    final granted = await ref
+        .read(notificationGatewayProvider)
+        .requestPermission();
+    if (!ref.mounted) return granted;
+    await ref.read(settingsRepositoryProvider).recordPermissionRequest();
+    if (ref.mounted) await refresh();
+    return granted;
+  }
+
+  Future<void> dismissPrompt() async {
+    await ref.read(settingsRepositoryProvider).dismissPrompt();
+    if (ref.mounted) ref.invalidate(settingsProvider);
+  }
+}
