@@ -8,13 +8,21 @@ on:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Add Flutter to PATH
-        run: echo "$HOME/flutter/bin" >> $GITHUB_PATH
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
       - name: Flutter version
         run: flutter --version
@@ -28,5 +36,5 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build Linux
-        run: flutter build linux --release
+      - name: Build Android (debug)
+        run: flutter build apk --debug
