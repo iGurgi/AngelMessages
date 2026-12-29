@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/sky_background.dart';
 import '../application/app_refresher.dart';
 import '../application/notification_providers.dart';
 import '../domain/notification_schedule.dart';
@@ -11,16 +12,18 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Settings')),
-    body: SafeArea(
-      child: ListView(
-        children: const [
-          _Heading('When messages arrive'),
-          _SchedulePicker(),
-          _Heading('Notifications'),
-          _StatusTiles(),
-        ],
+  Widget build(BuildContext context) => SkyBackground(
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: SafeArea(
+        child: ListView(
+          children: const [
+            _Heading('When messages arrive'),
+            _SchedulePicker(),
+            _Heading('Notifications'),
+            _StatusTiles(),
+          ],
+        ),
       ),
     ),
   );
