@@ -14,6 +14,8 @@ final _lightColors =
       onPrimary: const Color(0xFFFFFFFF),
       secondary: const Color(0xFF7A5600),
       onSecondary: const Color(0xFFFFFFFF),
+      secondaryContainer: const Color(0xFFE4DDFA),
+      onSecondaryContainer: const Color(0xFF35277A),
       surface: const Color(0xFFFBF8FF),
       onSurface: const Color(0xFF1F1A3D),
       onSurfaceVariant: const Color(0xFF4A4466),
@@ -30,6 +32,8 @@ final _darkColors =
       onPrimary: const Color(0xFF2A1B6B),
       secondary: const Color(0xFFEBCB82),
       onSecondary: const Color(0xFF3D2E00),
+      secondaryContainer: const Color(0xFF3D3878),
+      onSecondaryContainer: const Color(0xFFE6DEFF),
       surface: const Color(0xFF12143A),
       onSurface: const Color(0xFFF0ECFF),
       onSurfaceVariant: const Color(0xFFCDC6E6),
@@ -101,7 +105,7 @@ TextTheme _textTheme(TextTheme base) {
   return base.copyWith(
     headlineMedium: title(base.headlineMedium, 38),
     headlineSmall: title(base.headlineSmall, 28),
-    titleLarge: base.titleLarge?.copyWith(fontSize: 20, height: 1.5),
+    titleLarge: base.titleLarge?.copyWith(fontSize: 20, height: 1.65),
   );
 }
 
