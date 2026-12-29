@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The star and halo from docs/app-icon.svg, inside the area no mask clips.
+     Also the themed icon, where Android uses only the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFEBCB82"
+        android:pathData="M54,37 C55.5,52 59,57 73,60 C59,63 55.5,68 54,84 C52.5,68 49,63 35,60 C49,57 52.5,52 54,37 Z"/>
+    <path
+        android:pathData="M41,30 A13,4 0 1,1 67,30 A13,4 0 1,1 41,30 Z"
+        android:strokeColor="#FFEBCB82"
+        android:strokeWidth="2.4"/>
+</vector>

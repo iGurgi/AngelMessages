@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same colors as lib/app/theme.dart. -->
+<resources>
+    <color name="launch_sky_top">#FF0A0D2C</color>
+    <color name="launch_sky_middle">#FF1A1A4A</color>
+    <color name="launch_sky_bottom">#FF38275F</color>
+    <color name="launch_symbol">#FFEBCB82</color>
+</resources>
