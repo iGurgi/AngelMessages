@@ -56,3 +56,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/messages/seed.json
+    - assets/fonts/OFL.txt
+  fonts:
+    # The variable font, with weights from 300 to 700.
+    - family: Cormorant Garamond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond.ttf

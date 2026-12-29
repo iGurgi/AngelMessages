@@ -63,7 +63,7 @@ class _MessageText extends StatelessWidget {
           child: Icon(
             Icons.auto_awesome,
             size: 40,
-            color: theme.colorScheme.primary,
+            color: theme.colorScheme.secondary,
           ),
         ),
         Semantics(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/sky_background.dart';
 import '../application/message_providers.dart';
 import 'message_view.dart';
 
@@ -13,11 +14,13 @@ class MessageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = openedMessageProvider(messageId);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Message')),
-      body: MessageView(
-        message: ref.watch(provider),
-        onRetry: () => ref.invalidate(provider),
+    return SkyBackground(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Message')),
+        body: MessageView(
+          message: ref.watch(provider),
+          onRetry: () => ref.invalidate(provider),
+        ),
       ),
     );
   }

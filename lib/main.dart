@@ -5,12 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/font_license.dart';
 import 'app/router.dart';
 import 'features/background/application/background_refresh.dart';
 import 'features/notifications/application/notification_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicense();
   final container = ProviderContainer();
 
   // Neither step may keep the app from opening.
