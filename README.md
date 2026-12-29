@@ -1,20 +1,25 @@
 # angel_messages
 
-A new Flutter project.
+Inspirational messages for Android and iOS, sent as notifications at angel times
+(11:11, 12:12 and so on) or every hour. Messages are stored on the device, so the
+app works offline.
 
-## Getting Started
+## Development
 
-This project is a starting point for a Flutter application.
+After changing an annotated file, regenerate the code and commit the output:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+dart run build_runner build
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+New messages are downloaded once a day from `GET {base}/messages`, which returns a
+JSON list of objects with `id`, `title`, `body` and `updatedAt`. Pass the HTTPS
+base address when running or building. Without it, the app uses only the messages
+in `assets/messages/seed.json`:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
+```
 
 ## iOS builds: Xcode Cloud to TestFlight
 
@@ -24,3 +29,6 @@ TestFlight group) is configured in Xcode or App Store Connect, not in this repo.
 
 The build number comes from Xcode Cloud. The version users see comes from
 `version:` in `pubspec.yaml`.
+
+To turn on message sync in these builds, set `MESSAGES_API_BASE_URL` as an
+environment variable in the Xcode Cloud workflow.

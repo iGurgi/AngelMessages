@@ -1,0 +1,310 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'message_providers.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(messagePicker)
+final messagePickerProvider = MessagePickerProvider._();
+
+final class MessagePickerProvider
+    extends $FunctionalProvider<MessagePicker, MessagePicker, MessagePicker>
+    with $Provider<MessagePicker> {
+  MessagePickerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messagePickerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messagePickerHash();
+
+  @$internal
+  @override
+  $ProviderElement<MessagePicker> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MessagePicker create(Ref ref) {
+    return messagePicker(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MessagePicker value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MessagePicker>(value),
+    );
+  }
+}
+
+String _$messagePickerHash() => r'7af7432e463a940aab58ac3213ff2bb48a4ba16f';
+
+@ProviderFor(messageRepository)
+final messageRepositoryProvider = MessageRepositoryProvider._();
+
+final class MessageRepositoryProvider
+    extends
+        $FunctionalProvider<
+          MessageRepository,
+          MessageRepository,
+          MessageRepository
+        >
+    with $Provider<MessageRepository> {
+  MessageRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messageRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messageRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<MessageRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MessageRepository create(Ref ref) {
+    return messageRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MessageRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MessageRepository>(value),
+    );
+  }
+}
+
+String _$messageRepositoryHash() => r'8687158b28763c3606b552de17385ae3a25e1aa7';
+
+/// The API client, or null when the build has no usable address.
+
+@ProviderFor(messageApi)
+final messageApiProvider = MessageApiProvider._();
+
+/// The API client, or null when the build has no usable address.
+
+final class MessageApiProvider
+    extends $FunctionalProvider<MessageApi?, MessageApi?, MessageApi?>
+    with $Provider<MessageApi?> {
+  /// The API client, or null when the build has no usable address.
+  MessageApiProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messageApiProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messageApiHash();
+
+  @$internal
+  @override
+  $ProviderElement<MessageApi?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MessageApi? create(Ref ref) {
+    return messageApi(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MessageApi? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MessageApi?>(value),
+    );
+  }
+}
+
+String _$messageApiHash() => r'a8f345a1af84e25ee8daa72680cdf7f2e08441b1';
+
+@ProviderFor(messageSyncService)
+final messageSyncServiceProvider = MessageSyncServiceProvider._();
+
+final class MessageSyncServiceProvider
+    extends
+        $FunctionalProvider<
+          MessageSyncService,
+          MessageSyncService,
+          MessageSyncService
+        >
+    with $Provider<MessageSyncService> {
+  MessageSyncServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messageSyncServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messageSyncServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<MessageSyncService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MessageSyncService create(Ref ref) {
+    return messageSyncService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MessageSyncService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MessageSyncService>(value),
+    );
+  }
+}
+
+String _$messageSyncServiceHash() =>
+    r'b18c10f27010ad709ac923804fee931d09567774';
+
+/// The message on the Today screen.
+
+@ProviderFor(currentMessage)
+final currentMessageProvider = CurrentMessageProvider._();
+
+/// The message on the Today screen.
+
+final class CurrentMessageProvider
+    extends
+        $FunctionalProvider<AsyncValue<Message?>, Message?, FutureOr<Message?>>
+    with $FutureModifier<Message?>, $FutureProvider<Message?> {
+  /// The message on the Today screen.
+  CurrentMessageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentMessageProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentMessageHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Message?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Message?> create(Ref ref) {
+    return currentMessage(ref);
+  }
+}
+
+String _$currentMessageHash() => r'551ec8693bceaa84e8d77238cfd9f92a4c218864';
+
+/// Opens a message, which marks it as shown.
+
+@ProviderFor(openedMessage)
+final openedMessageProvider = OpenedMessageFamily._();
+
+/// Opens a message, which marks it as shown.
+
+final class OpenedMessageProvider
+    extends
+        $FunctionalProvider<AsyncValue<Message?>, Message?, FutureOr<Message?>>
+    with $FutureModifier<Message?>, $FutureProvider<Message?> {
+  /// Opens a message, which marks it as shown.
+  OpenedMessageProvider._({
+    required OpenedMessageFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'openedMessageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$openedMessageHash();
+
+  @override
+  String toString() {
+    return r'openedMessageProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Message?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Message?> create(Ref ref) {
+    final argument = this.argument as String;
+    return openedMessage(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OpenedMessageProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$openedMessageHash() => r'cb6f940305d7f62c2c5de862e5115decdd510d14';
+
+/// Opens a message, which marks it as shown.
+
+final class OpenedMessageFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Message?>, String> {
+  OpenedMessageFamily._()
+    : super(
+        retry: null,
+        name: r'openedMessageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Opens a message, which marks it as shown.
+
+  OpenedMessageProvider call(String id) =>
+      OpenedMessageProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'openedMessageProvider';
+}

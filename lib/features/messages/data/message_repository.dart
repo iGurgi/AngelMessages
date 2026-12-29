@@ -1,0 +1,149 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/time/clock.dart';
+import '../domain/message.dart';
+import '../domain/message_picker.dart';
+
+/// Stores messages and keeps track of which ones have been shown.
+class MessageRepository {
+  MessageRepository({
+    required this._db,
+    required this._clock,
+    required this._picker,
+    AssetBundle? assets,
+  }) : _assets = assets ?? rootBundle;
+
+  static const seedAsset = 'assets/messages/seed.json';
+
+  final AppDatabase _db;
+  final Clock _clock;
+  final MessagePicker _picker;
+  final AssetBundle _assets;
+
+  /// Adds the bundled messages if there are none yet, so that the first launch
+  /// works without internet.
+  Future<void> seedIfEmpty() async {
+    if (await _db.messages.count().getSingle() > 0) return;
+    final seed = await _assets.loadString(seedAsset);
+    await saveMessages(parseMessages(jsonDecode(seed)));
+  }
+
+  /// Adds new messages and updates existing ones, leaving shown counts alone.
+  Future<void> saveMessages(List<Message> messages) {
+    return _db.writeTransaction(() async {
+      final lowest = _db.messages.shownCount.min();
+      final row = await (_db.selectOnly(
+        _db.messages,
+      )..addColumns([lowest])).getSingle();
+      final startingCount = row.read(lowest) ?? 0;
+
+      for (final message in messages) {
+        final content = MessagesCompanion(
+          title: Value(message.title),
+          body: Value(message.body),
+          updatedAt: Value(message.updatedAt),
+        );
+        await _db
+            .into(_db.messages)
+            .insert(
+              content.copyWith(
+                id: Value(message.id),
+                shownCount: Value(startingCount),
+              ),
+              onConflict: DoUpdate((_) => content),
+            );
+      }
+    });
+  }
+
+  /// Marks every message whose notification time has passed as shown.
+  Future<void> recordPastSlots() {
+    return _db.writeTransaction(() async {
+      final isPast = _db.plannedSlots.notifyAt.isSmallerOrEqualValue(_clock());
+      final past =
+          await (_db.select(_db.plannedSlots)
+                ..where((_) => isPast)
+                ..orderBy([(s) => OrderingTerm.asc(s.notifyAt)]))
+              .get();
+      for (final slot in past) {
+        if (slot.messageId case final id?) await _markShown(id, slot.notifyAt);
+      }
+      await (_db.delete(_db.plannedSlots)..where((_) => isPast)).go();
+    });
+  }
+
+  /// The message shown most recently. On a first launch nothing has been shown
+  /// yet, so this picks a message and marks it as shown.
+  Future<Message?> currentMessage() async {
+    await seedIfEmpty();
+    await recordPastSlots();
+    return _db.writeTransaction(() async {
+      final latest =
+          await (_db.select(_db.messages)
+                ..where((m) => m.lastShownAt.isNotNull())
+                ..orderBy([(m) => OrderingTerm.desc(m.lastShownAt)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (latest != null) return latest.toMessage();
+
+      final id = _picker.pick(await shownStates());
+      if (id == null) return null;
+      await _markShown(id, _clock());
+      return find(id);
+    });
+  }
+
+  Future<Message?> find(String id) async => (await _findRow(id))?.toMessage();
+
+  /// Returns the message and marks it as shown, unless it already was in this
+  /// cycle. Returns null if there is no such message.
+  Future<Message?> open(String id) async {
+    await recordPastSlots();
+    return _db.writeTransaction(() async {
+      final row = await _findRow(id);
+      if (row == null) return null;
+      final highest = _db.messages.shownCount.max();
+      final result = await (_db.selectOnly(
+        _db.messages,
+      )..addColumns([highest])).getSingle();
+      final waiting =
+          row.lastShownAt == null || row.shownCount < result.read(highest)!;
+      if (waiting) await _markShown(id, _clock());
+      return row.toMessage();
+    });
+  }
+
+  Future<List<ShownState>> shownStates() async {
+    final rows = await _db.select(_db.messages).get();
+    return [
+      for (final row in rows)
+        ShownState(
+          id: row.id,
+          count: row.shownCount,
+          everShown: row.lastShownAt != null,
+        ),
+    ];
+  }
+
+  Future<MessageRow?> _findRow(String id) => (_db.select(
+    _db.messages,
+  )..where((m) => m.id.equals(id))).getSingleOrNull();
+
+  Future<void> _markShown(String id, DateTime at) {
+    return (_db.update(_db.messages)..where((m) => m.id.equals(id))).write(
+      MessagesCompanion.custom(
+        shownCount: _db.messages.shownCount + const Constant(1),
+        lastShownAt: Variable(at),
+      ),
+    );
+  }
+}
+
+extension on MessageRow {
+  Message toMessage() =>
+      Message(id: id, title: title, body: body, updatedAt: updatedAt.toUtc());
+}
