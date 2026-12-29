@@ -20,14 +20,21 @@ class NotificationPrompt extends ConsumerWidget {
         settings.promptDismissed) {
       return const SizedBox.shrink();
     }
+    final theme = Theme.of(context);
+    // Fainter than the message card, so the message stays the focus.
     return Card(
+      margin: EdgeInsets.zero,
+      color: theme.cardTheme.color?.withValues(alpha: 0.8),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           spacing: 12,
           children: [
-            const Text(
+            Text(
               'Would you like messages to find you at meaningful times?',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               textAlign: .center,
             ),
             OverflowBar(
@@ -41,7 +48,7 @@ class NotificationPrompt extends ConsumerWidget {
                       .dismissPrompt,
                   child: const Text('Not now'),
                 ),
-                FilledButton(
+                FilledButton.tonal(
                   onPressed: () => enableNotifications(context, ref),
                   child: const Text('Turn on notifications'),
                 ),

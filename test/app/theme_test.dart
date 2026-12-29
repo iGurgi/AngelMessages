@@ -55,6 +55,10 @@ void main() {
           _contrast(colors.onPrimary, colors.primary),
           greaterThanOrEqualTo(4.5),
         );
+        expect(
+          _contrast(colors.onSecondaryContainer, colors.secondaryContainer),
+          greaterThanOrEqualTo(4.5),
+        );
       });
 
       testWidgets('every screen uses the theme and is readable', (
