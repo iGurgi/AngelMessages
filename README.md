@@ -21,11 +21,31 @@ in `assets/messages/seed.json`:
 flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
 ```
 
+## Branches and releases
+
+| Branch | Purpose | What runs |
+| --- | --- | --- |
+| `claude/*`, `feature/*` | Work in progress | GitHub Actions, on pull requests into `main` |
+| `main` | Merged, tested work; features may be unfinished | GitHub Actions |
+| `release` | What testers have | Xcode Cloud, then TestFlight |
+
+Merging to `main` does not send a build to TestFlight. When `main` is ready for
+testers, move `release` up to it:
+
+```sh
+git fetch origin && git push origin origin/main:release
+```
+
+Never commit to `release` directly, so that this push is always a fast-forward.
+For an urgent fix, merge it to `main` and release again. Keep work that would
+leave `main` unshippable for days on its own `feature/*` branch until it is done.
+
 ## iOS builds: Xcode Cloud to TestFlight
 
 Xcode Cloud runs `ios/ci_scripts/ci_post_clone.sh` to install Flutter, then
 archives the `Runner` scheme. The workflow itself (branch, archive action,
 TestFlight group) is configured in Xcode or App Store Connect, not in this repo.
+Its start condition should be changes to the `release` branch only.
 
 The build number comes from Xcode Cloud. The version users see comes from
 `version:` in `pubspec.yaml`.
