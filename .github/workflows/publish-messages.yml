@@ -1,0 +1,118 @@
+name: Publish messages
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_run:
+    workflows: [ Flutter CI ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check-ids:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # Checks out the pull request merged into main, so the first parent is main.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check that every ID on main is still there
+        run: |
+          file=backend/messages.json
+          if [ -z "$(git ls-tree HEAD^1 -- "$file")" ]; then
+            echo "main has no $file yet"
+            exit 0
+          fi
+          git show "HEAD^1:$file" > "$RUNNER_TEMP/main.json"
+          missing=$(jq -nr --slurpfile old "$RUNNER_TEMP/main.json" --slurpfile new "$file" \
+            '($old[0] | map(.id)) - ($new[0] | map(.id)) | join(", ")')
+          if [ -n "$missing" ]; then
+            echo "::error file=$file::Published IDs were removed or renamed: $missing"
+            exit 1
+          fi
+
+  deploy:
+    # A fork's branch can be named main too, so also check that the run came
+    # from a push to this repository.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}messages
+    # One at a time. Each run picks the newest tested commit when it starts, so
+    # it doesn't matter in which order runs start or which waiting one is dropped.
+    concurrency:
+      group: publish-messages
+      cancel-in-progress: false
+
+    steps:
+      - name: Find the newest commit on main that passed Flutter CI
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/flutter-ci.yml/runs?event=push&branch=main&per_page=100" \
+            > "$RUNNER_TEMP/runs.json"
+          # The list can lag behind, so add the run that started this one.
+          newest=$(jq -c --slurpfile event "$GITHUB_EVENT_PATH" \
+            '[.workflow_runs[], ($event[0].workflow_run // empty)]
+              | map(select(.conclusion == "success")) | max_by(.run_number)' \
+            "$RUNNER_TEMP/runs.json")
+          if [ "$newest" = null ]; then
+            echo "::error::No commit on main has passed Flutter CI"
+            exit 1
+          fi
+          # A newer commit may have passed and been published before its CI was
+          # run again. Don't go back to an older one.
+          rerun=$(jq -r --argjson newest "$newest" \
+            '[.workflow_runs[]
+              | select(.run_number > $newest.run_number and .run_attempt > 1)
+              | .html_url] | join(" ")' \
+            "$RUNNER_TEMP/runs.json")
+          if [ -n "$rerun" ]; then
+            echo "::error::A newer commit may already be published. Get its Flutter CI to pass first: $rerun"
+            exit 1
+          fi
+          echo "sha=$(jq -r .head_sha <<< "$newest")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.newest.outputs.sha }}
+          persist-credentials: false
+
+      - name: Prepare the site
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          cp backend/messages.json "$RUNNER_TEMP/site/messages"
+
+      # Named after the attempt, so that a rerun never finds two artifacts.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
