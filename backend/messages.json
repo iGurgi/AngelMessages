@@ -5,5 +5,1055 @@
     "body": "Let some fresh air into the room and into your heart. Good things find their way in through small openings.",
     "theme": "joy",
     "updatedAt": "2026-12-30T18:27:00Z"
+  },
+  {
+    "id": "mended-with-gold",
+    "title": "The bowl mended with gold",
+    "body": "Some potters fill the cracks with gold and let them shine. Your repairs can be beautiful too.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "no-price-tag",
+    "title": "You carry no price tag",
+    "body": "Your worth was never up for bidding. It stays the same on slow days and shining ones.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "feather-at-your-feet",
+    "title": "A feather at your feet",
+    "body": "Maybe a bird dropped it, and maybe it was meant for you. Both can be true at once.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "clean-sheets",
+    "title": "The joy of clean sheets",
+    "body": "Some blessings are made of cotton. Find a small comfort near you and enjoy it on purpose.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "forest-holding-hands",
+    "title": "The forest is holding hands",
+    "body": "Under the soil, roots and fungi link tree to tree. What looks separate is often quietly joined.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "send-the-small-hello",
+    "title": "Send the small hello",
+    "body": "Someone who crossed your mind might love to know it. A few words can be a whole gift.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "put-the-bags-down",
+    "title": "Put the bags down",
+    "body": "You have been carrying a lot, and some of it can sit on the floor for now. It will not mind waiting.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "shaky-voice",
+    "title": "A shaky voice still carries",
+    "body": "You do not need to sound certain to say something true. Let the words tremble on their way out.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "bread-rising",
+    "title": "Leave the dough alone",
+    "body": "Bread rises best when nobody keeps lifting the cloth. Some of your hopes are rising that way too.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "dark-moon-pull",
+    "title": "The moon nobody sees",
+    "body": "Even when she is dark, the new moon moves whole oceans. You do not have to be noticed to matter.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "tears-wash-the-windows",
+    "title": "Tears know their way out",
+    "body": "You need not explain them or hurry them along. They wash the windows you look through.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "numbers-that-find-you",
+    "title": "The numbers that find you",
+    "body": "When the same digits keep catching your eye, pause. Notice what you were thinking just then.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "long-way-round",
+    "title": "The long way round counts",
+    "body": "A detour still carries you forward. You may meet something on it that the short road never had.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "first-pancake",
+    "title": "The first pancake is practice",
+    "body": "It comes out lopsided, and breakfast goes on. Let your first try be funny and imperfect.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "lean-years-make-rings",
+    "title": "Lean years make rings too",
+    "body": "A tree records its hard seasons beside the generous ones. All of them help it stand.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "a-kind-no",
+    "title": "A kind little no",
+    "body": "You can decline with warmth and leave out the long excuse. A short answer can still be a loving one.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "kitchen-dance-floor",
+    "title": "The kitchen is a dance floor",
+    "body": "Nobody is keeping score, and the spoon makes a fine microphone. One song is all it takes.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "stars-behind-daylight",
+    "title": "The stars never leave",
+    "body": "Daylight hides them, but every one is still in its place. So is the good you cannot see just now.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "study-the-nearest-cat",
+    "title": "Take advice from a cat",
+    "body": "It finds a warm patch, stretches once and asks for no one's approval. There is wisdom in that.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "comfortable-silence",
+    "title": "Good company can be quiet",
+    "body": "With some people, silence feels like a shared blanket. Treasure anyone you never have to perform for.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "lesson-from-moss",
+    "title": "Take a lesson from moss",
+    "body": "It asks for very little, grows without fuss and turns plain stone into velvet.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "unfinished-list",
+    "title": "Let the list be unfinished",
+    "body": "There will always be one more thing. You are allowed to stop before everything is done.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "one-mark-on-the-page",
+    "title": "One mark on the page",
+    "body": "A blank sheet can look enormous. Draw a single line on it, any line, and it becomes yours.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "knots-need-patience",
+    "title": "Knots need patience",
+    "body": "Pulling hard only makes them tighter. Work at this one gently, and take a break when you like.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "puddles-hold-the-sky",
+    "title": "Puddles hold the sky",
+    "body": "A bit of rainwater can carry clouds and light. Look again at what you almost stepped over.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "thread-between-you",
+    "title": "The thread between you",
+    "body": "Distance cannot cut it, and long gaps only stretch it. Give a gentle tug and see who tugs back.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "borrowed-moonlight",
+    "title": "The moon borrows her light",
+    "body": "She makes none of it herself, and nobody loves her less. You need not be the source of everything.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "back-of-the-tapestry",
+    "title": "The back of the tapestry",
+    "body": "Up close, all you see are knots and loose threads. A picture is forming on the other side.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "angels-in-plain-clothes",
+    "title": "Angels in plain clothes",
+    "body": "Some carry groceries, hold elevators or call at the right moment. You may have met one already.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "garden-gate",
+    "title": "A garden needs a gate",
+    "body": "It keeps the goats off the roses and still lets friends in. You choose when it opens.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "coat-that-no-longer-fits",
+    "title": "The coat that no longer fits",
+    "body": "It kept you warm once, and you can be grateful for that. You can also hang it up and move on.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "angels-like-to-be-asked",
+    "title": "Your angels like to be asked",
+    "body": "No special words are needed. Talk to them as you would to a friend who is always glad to hear from you.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "nobodys-rough-draft",
+    "title": "You are not a rough draft",
+    "body": "There is no better version waiting to replace you. The one reading this already deserves love.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "new-shoes",
+    "title": "New shoes feel strange",
+    "body": "They pinch a little until they learn your steps. Give this fresh start some time to soften.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "music-needs-silences",
+    "title": "Music needs its silences",
+    "body": "Without the rests between the notes, a song would only be noise. Your pauses belong in the tune.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "slow-letter",
+    "title": "Some answers travel slowly",
+    "body": "A letter from far away takes its time. You can stop watching the mailbox and live your day.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "laughter-is-a-bell",
+    "title": "Laughter is a small bell",
+    "body": "When it rings, everyone nearby feels a little lighter. Let yours be as loud as it likes.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "dandelion-in-the-pavement",
+    "title": "A dandelion in the pavement",
+    "body": "It never waited for perfect soil. Given one crack and a bit of light, it made its own small sun.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "draw-a-constellation",
+    "title": "Draw your own constellation",
+    "body": "Somebody once joined scattered stars into a story. You can choose how to connect your own dots.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "family-can-be-chosen",
+    "title": "Family can be chosen",
+    "body": "Some people become home by staying, listening and remembering how you like your toast.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "letter-you-never-send",
+    "title": "A letter you never send",
+    "body": "Put every word on the page, even the messy ones. Then fold it up and let the paper hold it.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "use-the-good-cups",
+    "title": "Use the good cups",
+    "body": "They have waited long enough for a special occasion. Being here is reason enough.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "song-that-came-on",
+    "title": "The song that came on",
+    "body": "Out of all the music in the world, that tune reached you. Listen for the line that feels like yours.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "fog-the-window",
+    "title": "One slow breath",
+    "body": "Let the air out as if you were fogging a window. For these few seconds, nothing else needs you.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "save-yourself-a-slice",
+    "title": "Save yourself a slice",
+    "body": "When you share out the cake of your time, cut a piece for yourself before the plate is empty.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "give-both-ears",
+    "title": "Give someone both ears",
+    "body": "You do not need the right answer. Being truly heard is a present most people rarely get to unwrap.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "river-changes-course",
+    "title": "The river goes around",
+    "body": "When it meets a hill, a river finds another way and is still a river. You can change course too.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "wish-without-a-star",
+    "title": "No shooting star required",
+    "body": "The sky takes wishes at any hour. Whisper yours now and let it drift upward.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "courage-in-small-sizes",
+    "title": "Courage comes in small sizes",
+    "body": "Sending the message counts. So does making the call, or showing up with your heart pounding.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "geese-take-turns",
+    "title": "Geese take turns in front",
+    "body": "When the leader tires, another moves up. You can drop back for a while and still be flying.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "bird-in-open-palm",
+    "title": "Loosen your grip a little",
+    "body": "A bird will rest in an open palm but never in a fist. Hold your plans the same way.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "wrap-up-in-something-soft",
+    "title": "Wrap up in something soft",
+    "body": "A blanket, a big sweater, a favorite song. Comfort is a fine thing to give yourself.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "follow-your-nose",
+    "title": "Follow your nose",
+    "body": "Soap, oranges, rain on warm ground. One good smell can bring back a whole happy afternoon.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "unfinished-circle",
+    "title": "The circle is never finished",
+    "body": "Friendship can begin at any age and in any queue. Leave a gap wide enough for someone new.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "let-the-compliment-land",
+    "title": "Let the compliment land",
+    "body": "Next time, skip the shrug and the joke. Say thank you, and let the kind words warm you.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "healing-moves-in-spirals",
+    "title": "Healing moves in spirals",
+    "body": "You may pass the same spot again, but from a little higher up. You are not back at the start.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "butterflies-in-a-heavy-coat",
+    "title": "Nerves in a heavy coat",
+    "body": "That flutter in your stomach may be excitement, dressed for bad weather. Invite it to come along.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "clouds-are-visiting",
+    "title": "Clouds are only visiting",
+    "body": "The sky never argues with them or holds on to them. Let your moods drift through in the same way.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "dream-notebook",
+    "title": "Keep a note of your dreams",
+    "body": "Sleep speaks in pictures. Write one down and let its meaning come to you in its own time.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "rain-without-choosing",
+    "title": "Rain falls without choosing",
+    "body": "Weeds, roses and rooftops all get their share. You never had to qualify for life's kindness.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "love-on-four-paws",
+    "title": "Love can have four paws",
+    "body": "A wagging tail or a sleepy purr never asks what you achieved. You can be adored that simply.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "missing-someone-is-love",
+    "title": "Missing someone is love too",
+    "body": "The ache shows how much they matter. It can keep you company without needing to be fixed.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "fallow-field",
+    "title": "A field left fallow",
+    "body": "Farmers leave land unplanted so it can grow rich again. Doing nothing can be a kind of tending.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "try-another-key",
+    "title": "Try another key",
+    "body": "One that will not turn is no verdict on you. There are plenty more on the ring.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "snail-crossing-the-garden",
+    "title": "Go at a snail's pace",
+    "body": "A snail can cross the whole garden without ever leaving home. Slow and safe is a way to travel.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "silly-on-purpose",
+    "title": "Be silly on purpose",
+    "body": "Name the houseplant. Salute a pigeon. The serious things can spare you for a minute.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "the-chance-you-missed",
+    "title": "The chance you missed",
+    "body": "It may not have been a loss at all. Some things pass by and quietly leave space for a better fit.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "guidance-feels-gentle",
+    "title": "Guidance feels gentle",
+    "body": "Fear pushes and shouts. True guidance is more like a warm hand resting between your shoulders.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "cactus-in-flower",
+    "title": "Be a cactus if you like",
+    "body": "Spines and flowers grow on the same plant. You can be lovely and still ask for some space.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "even-the-sun-has-eclipses",
+    "title": "Even the sun has eclipses",
+    "body": "A shadow crosses, the birds go quiet, and then the light returns. Be patient with your own dim spells.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "bend-like-the-willow",
+    "title": "Bend like the willow",
+    "body": "Stiff branches snap in rough weather. The willow sways, gives a little and stays rooted.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "old-starlight",
+    "title": "Light that left long ago",
+    "body": "The glow of a star may travel for centuries before anyone sees it. Your kindness goes a long way too.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "salt-in-the-water",
+    "title": "Salt in the water",
+    "body": "Stir it in and it seems to vanish, yet every drop is changed. Your quiet efforts are in there too.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "proudly-new",
+    "title": "Be proudly new at something",
+    "body": "Beginners get to ask anything and be amazed by everything. It is a wonderful place to stand.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "unclench-a-little",
+    "title": "Unclench a little",
+    "body": "First your jaw, then your hands, then your thoughts. You can meet this moment without bracing for it.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "leave-a-question-open",
+    "title": "Leave a question open",
+    "body": "Ask it once, kindly, then go about your life. Answers like to turn up while you are busy elsewhere.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "return-to-sender",
+    "title": "Return to sender",
+    "body": "Someone's bad mood may have landed in your lap. You can hand it back without opening it.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "collect-small-smiles",
+    "title": "Start a tiny collection",
+    "body": "Gather whatever makes you smile: a funny sign, a round pebble, a perfect spoonful.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "put-away-the-ruler",
+    "title": "Put away the measuring tape",
+    "body": "Someone else's life is no ruler for yours. You were made to your own measurements.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "kind-words-travel",
+    "title": "Pass the warmth along",
+    "body": "A kind word from you may be repeated at a dinner table you will never see.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "clear-out-one-drawer",
+    "title": "Clear out one drawer",
+    "body": "Keep what you still love and pass on the rest. Hearts enjoy a little extra room too.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "carry-one-end",
+    "title": "Let someone take one end",
+    "body": "A sofa is awkward to move alone, and so are most troubles. You can ask for another pair of hands.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "choose-the-bright-one",
+    "title": "Choose the bright one",
+    "body": "Perhaps you have been picking beige to be safe. Let a little color out and see how it feels.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "nobody-has-your-laugh",
+    "title": "One of a kind, truly",
+    "body": "In all of history, nobody has had your exact laugh. The world would be plainer without it.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "thank-the-things-that-work",
+    "title": "Thank the things that work",
+    "body": "The kettle, the light switch, the old shoes. So much around you is quietly on your side.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "wings-around-you",
+    "title": "Wings around your shoulders",
+    "body": "Imagine them now, light and warm. You can borrow that shelter whenever the world feels loud.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "find-your-fixed-star",
+    "title": "Find your fixed star",
+    "body": "Most of the sky seems to turn, but one star hardly moves. What stays true in you through every change?",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "acorn-has-everything",
+    "title": "The acorn has everything",
+    "body": "Nobody hands it instructions for becoming an oak. What you need to grow may already be in you.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "slower-than-you-need",
+    "title": "Slower than you need to",
+    "body": "Do the very next thing at an easy pace. Notice how the world agrees to wait for you.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "bridge-in-fog",
+    "title": "A bridge in the fog",
+    "body": "The far side is there, even while you cannot see it. Fog hides a bridge but never shortens it.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "love-hides-in-recipes",
+    "title": "Love hides in recipes",
+    "body": "A pinch of this, a story about that. People leave a little of themselves in what they teach us.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "enjoy-it-twice",
+    "title": "Enjoy the good bit twice",
+    "body": "Once while it happens, and again when you tell somebody. Happiness likes to be retold.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "pull-in-the-oars",
+    "title": "Pull in the oars",
+    "body": "For a little while, let the boat drift. The water holds you up without any effort from you.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "pull-up-your-chair",
+    "title": "Pull up your chair",
+    "body": "You do not have to earn a place at the table by being useful. Sit down and be welcome.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "pack-lightly",
+    "title": "Pack lightly for the new",
+    "body": "Bring your humor and your kind heart. The old doubts can stay behind on the shelf.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "more-sky-than-roof",
+    "title": "There is more sky than roof",
+    "body": "Above every ceiling is a space without end. Borrow some of it when life feels tight.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "one-flower-at-a-time",
+    "title": "One flower at a time",
+    "body": "A bee never visits the whole meadow at once. Honey is made from many small trips.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "orchestra-tuning-up",
+    "title": "The orchestra is tuning up",
+    "body": "Right now it may sound like a muddle. Every instrument is finding its note before the music starts.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "strangers-passing-words",
+    "title": "A stranger's passing words",
+    "body": "Sometimes a sentence meant for someone else lands right where you needed it. You are allowed to keep it.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "bruised-fruit-is-sweet",
+    "title": "Bruised fruit is still sweet",
+    "body": "A tender spot is never the whole of you. There is so much goodness all around it.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "small-days-count",
+    "title": "Small days are real days",
+    "body": "Some hold only one or two things, done gently. They count as much as the grand ones.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "butterfly-visit",
+    "title": "When a butterfly stays",
+    "body": "Some visitors bring only one message: stop and look, you are part of something lovely.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "nothing-goes-to-waste",
+    "title": "Nothing goes to waste",
+    "body": "Peelings and faded petals turn into dark, rich earth. Your messy days are feeding something too.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "moon-wears-her-craters",
+    "title": "The moon wears her craters",
+    "body": "Every mark on her face came from something that struck her. People still write her love songs.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "one-soft-sentence",
+    "title": "One soft sentence",
+    "body": "After sharp words, a gentle one can thaw the whole room. It does not have to be perfect.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "not-yet-in-the-kiln",
+    "title": "Not yet is not never",
+    "body": "Clay needs its time in the kiln before it can hold water. Let your hopes grow strong in the warmth.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "edge-of-the-map",
+    "title": "The edge of the map",
+    "body": "Old mapmakers left blank spaces where they had never been. Think of yours as invitations.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "you-may-answer-later",
+    "title": "You may answer later",
+    "body": "A buzzing phone is a request, not a command. Your time belongs to you first.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "color-treasure-hunt",
+    "title": "Pick a color and find it",
+    "body": "Look for it in labels, petals and passing coats. The world loves a treasure hunt.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "first-laugh-afterward",
+    "title": "The first laugh afterward",
+    "body": "Feeling lighter does not mean you have forgotten. Joy and sorrow can share one small table.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "read-this-page",
+    "title": "No need to skip ahead",
+    "body": "You do not have to know how the story ends. The page you are on has something to give you.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "between-two-seasons",
+    "title": "The days between seasons",
+    "body": "No one can name the minute when one becomes the next. You can be a little of both while you change.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "keep-your-own-orbit",
+    "title": "Keep your own orbit",
+    "body": "Each planet circles the sun at its own distance and speed. None of them is losing a race.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "a-little-less",
+    "title": "A little less of everything",
+    "body": "Lower the lights, clear one corner, close a few tabs. Peace often begins by taking something away.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "peace-without-an-apology",
+    "title": "Peace without an apology",
+    "body": "You may never hear the words you hoped for. You can still stop waiting by that phone.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "any-minute-can-begin",
+    "title": "Any minute can be a start",
+    "body": "You do not have to wait for a Monday or a birthday. This ordinary moment will do nicely.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "what-feels-like-yes",
+    "title": "Notice what feels like yes",
+    "body": "Your shoulders drop and your breath comes easier. That small ease is worth listening to.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "hum-while-you-do-it",
+    "title": "Hum while you do it",
+    "body": "Even a dull task goes better with a tune. Nobody said it had to be a good one.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "greet-the-mirror",
+    "title": "Greet the one in the mirror",
+    "body": "Offer a small nod, the sort you save for an old friend. You have been through so much together.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "love-has-many-dialects",
+    "title": "Love has many dialects",
+    "body": "For one person it is a poem, for another a peeled orange. Notice how it is being said to you.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "ask-the-simple-question",
+    "title": "Ask the simple question",
+    "body": "Someone else in the room is probably wondering too. Your honest curiosity could free you both.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "lighthouse-keeper",
+    "title": "Someone keeps the lighthouse",
+    "body": "You do not have to meet the keeper to trust the beam. Help can be steady and still go unseen.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "comets-come-back",
+    "title": "Comets come back around",
+    "body": "They vanish into the dark for years, then brighten again. Old dreams can return like that.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "someone-else-feels-it-too",
+    "title": "Someone else feels it too",
+    "body": "Whatever is in your heart, another person is holding the same thing now. Send them a kind thought.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "echoes-fade",
+    "title": "Echoes fade",
+    "body": "An old, harsh voice can bounce around for years. Each kind word you answer with makes it fainter.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "nest-from-scraps",
+    "title": "A nest is made of scraps",
+    "body": "Twigs, moss, a bit of string. You can make somewhere soft out of whatever is close by.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "be-your-own-kind-host",
+    "title": "Be your own kind host",
+    "body": "If a tired guest arrived, you would offer a warm drink and a soft seat. You deserve that welcome too.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "you-are-not-in-the-way",
+    "title": "You are not in the way",
+    "body": "There is no need to say sorry for asking, feeling or taking a moment. You belong in the room.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "step-back-in-the-dance",
+    "title": "A step back can be a dance",
+    "body": "Plenty of dances move backward as well as forward. You have not lost your place in the music.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "very-small-parade",
+    "title": "Throw a very small parade",
+    "body": "You found the lid that fits. You remembered the word. Tiny victories deserve confetti too.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "room-around-the-fire",
+    "title": "There is room by the fire",
+    "body": "Stories grow warmer as they are passed along. Yours belongs there too, just as it is.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "crooked-shelf",
+    "title": "The crooked shelf still holds",
+    "body": "It keeps the books up just the same. What you make can be imperfect and well worth having.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "pocket-sized-joy",
+    "title": "Joy can be pocket-sized",
+    "body": "It does not need a perfect day around it. A single warm moment is small enough to take with you.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "sunrise-somewhere",
+    "title": "The sun is rising somewhere",
+    "body": "At every moment, some part of the world is turning gold. A fresh start is always under way.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "worry-in-the-waiting-room",
+    "title": "Worry can wait its turn",
+    "body": "Tell it you will come by later, and let it read old magazines in the hall. You are busy resting.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "plans-in-pencil",
+    "title": "Write your plans in pencil",
+    "body": "Leave some room for life to add a line or two. It often has a lovely imagination.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "borrow-some-courage",
+    "title": "Borrow some courage",
+    "body": "Think of someone whose bravery you admire. Picture them right beside you, cheering you on.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "touch-something-green",
+    "title": "Touch something green",
+    "body": "A leaf, a stem, a patch of grass. Let one living thing remind you that you are alive too.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "open-a-book-anywhere",
+    "title": "Open a book anywhere",
+    "body": "Let your finger land on a line and see what it stirs in you. Wisdom enjoys a little play.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "new-skin-is-tender",
+    "title": "New skin is tender",
+    "body": "The place that is mending may feel sensitive for a while. Treat it like something precious.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "dust-can-sparkle",
+    "title": "Even dust can sparkle",
+    "body": "In a ray of light, it floats by like gold. Magic is partly a matter of where you look from.",
+    "theme": "joy",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "remember-what-worked-out",
+    "title": "Remember what worked out",
+    "body": "Once, you worried about something that turned out fine. Let that memory sit beside you now.",
+    "theme": "trust",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "leaning-toward-the-light",
+    "title": "Your needs are not a nuisance",
+    "body": "A plant that leans toward the window is not being difficult. It is only reaching for light.",
+    "theme": "selfWorth",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "close-the-chapter-softly",
+    "title": "Close the chapter softly",
+    "body": "Not every ending needs a grand finale. Write one kind last line and turn to a clean page.",
+    "theme": "healing",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "praise-served-warm",
+    "title": "Praise is best served warm",
+    "body": "If you admire something about a person, tell them while it is fresh. They may keep it for years.",
+    "theme": "connection",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "quiet-company",
+    "title": "You have quiet company",
+    "body": "An angel may not solve the puzzle for you. It may simply stay nearby while you find the next piece.",
+    "theme": "guidance",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "one-warm-ember",
+    "title": "One warm ember",
+    "body": "A fire that looks finished may still be glowing underneath. Breathe on it gently and see.",
+    "theme": "courage",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "hidden-desert-garden",
+    "title": "Deserts hide whole gardens",
+    "body": "Seeds can sleep in dry sand for years, then bloom after one good rain. Quiet ground is not empty.",
+    "theme": "nature",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "riding-a-planet",
+    "title": "You are riding a planet",
+    "body": "Right now the Earth is carrying you through space without a single bump. Let it hold your weight.",
+    "theme": "sky",
+    "updatedAt": "2026-12-30T19:30:56Z"
+  },
+  {
+    "id": "let-the-snow-globe-settle",
+    "title": "Let the glitter settle",
+    "body": "Shake a snow globe and you cannot see a thing. Set it down, and it clears all by itself.",
+    "theme": "rest",
+    "updatedAt": "2026-12-30T19:30:56Z"
   }
 ]
