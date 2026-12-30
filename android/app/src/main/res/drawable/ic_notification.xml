@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android uses only the shape, so this is a plain white sparkle. -->
+<!-- The star and halo from ic_launcher_foreground.xml, scaled to fill the icon.
+     Android uses only the shape, so it is plain white. The halo is thicker so
+     that it stays visible in the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M10,3 L12,10 L19,12 L12,14 L10,21 L8,14 L1,12 L8,10 Z M19,2 L20,5 L23,6 L20,7 L19,10 L18,7 L15,6 L18,5 Z"/>
+    <group
+        android:scaleX="0.37"
+        android:scaleY="0.37"
+        android:translateX="-7.98"
+        android:translateY="-8.1">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,37 C55.5,52 59,57 73,60 C59,63 55.5,68 54,84 C52.5,68 49,63 35,60 C49,57 52.5,52 54,37 Z"/>
+        <path
+            android:pathData="M41,30 A13,4 0 1,1 67,30 A13,4 0 1,1 41,30 Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.2"/>
+    </group>
 </vector>
