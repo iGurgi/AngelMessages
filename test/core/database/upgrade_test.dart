@@ -75,6 +75,7 @@ void main() {
     expect(settings.schedule, NotificationSchedule.both);
     expect(settings.permissionRequested, isTrue);
     expect(settings.promptDismissed, isTrue);
+    expect(settings.plusOwned, isFalse);
     expect(
       settings.lastSyncedAt!.isAtSameMomentAs(
         DateTime.fromMillisecondsSinceEpoch(1700000200 * 1000),
@@ -82,7 +83,7 @@ void main() {
       isTrue,
     );
     expect(contents(), before);
-    expect(raw.userVersion, 4);
+    expect(raw.userVersion, 5);
     final states = await app.container
         .read(messageRepositoryProvider)
         .shownStates();
@@ -117,7 +118,7 @@ PRAGMA user_version = 2;
     final messages = app.container.read(messageRepositoryProvider);
     expect((await messages.find('a'))!.theme, isNull);
     expect(contents(), before);
-    expect(raw.userVersion, 4);
+    expect(raw.userVersion, 5);
   });
 
   test('updating from version 3 keeps themes and has no favorites', () async {
@@ -135,13 +136,41 @@ PRAGMA user_version = 3;
     final settings = app.container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.dark);
     expect(contents(), before);
-    expect(raw.userVersion, 4);
+    expect(raw.userVersion, 5);
 
     await messages.saveFavorite('a', DateTime.utc(2026));
     final favorites = await messages.watchFavorites().first;
     expect(favorites.single.message.id, 'a');
     expect(contents(), before);
   });
+
+  test(
+    'updating from version 4 keeps favorites and starts without Plus',
+    () async {
+      raw.execute('''
+ALTER TABLE app_settings ADD COLUMN "theme" TEXT NOT NULL DEFAULT 'dark';
+ALTER TABLE messages ADD COLUMN "theme" TEXT NULL;
+ALTER TABLE messages ADD COLUMN "favorited_at" INTEGER NULL;
+UPDATE messages SET favorited_at = 1700000300 WHERE id = 'b';
+PRAGMA user_version = 4;
+''');
+      final before = contents();
+      final app = open();
+      final settings = app.container.read(settingsRepositoryProvider);
+      expect((await settings.load()).plusOwned, isFalse);
+      expect((await settings.load()).theme, ThemeChoice.dark);
+      final messages = app.container.read(messageRepositoryProvider);
+      expect((await messages.watchFavorites().first).single.message.id, 'b');
+      expect(contents(), before);
+      expect(raw.userVersion, 5);
+
+      await settings.setPlusOwned(true);
+      expect(contents(), before);
+      // As after a restart, or in the background task.
+      final reopened = open().container.read(settingsRepositoryProvider);
+      expect((await reopened.load()).plusOwned, isTrue);
+    },
+  );
 
   test('the app and the background task can update together', () async {
     final before = contents();
@@ -160,7 +189,7 @@ PRAGMA user_version = 3;
       ThemeChoice.system,
     ]);
     expect(contents(), before);
-    expect(raw.userVersion, 4);
+    expect(raw.userVersion, 5);
   });
 
   test('an update that stopped before saving its version continues', () async {
@@ -168,6 +197,6 @@ PRAGMA user_version = 3;
     raw.userVersion = 1;
     final settings = open().container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.system);
-    expect(raw.userVersion, 4);
+    expect(raw.userVersion, 5);
   });
 }

@@ -841,6 +841,21 @@ class $AppSettingsTable extends AppSettings
         requiredDuringInsert: false,
         defaultValue: Constant(ThemeChoice.system.name),
       ).withConverter<ThemeChoice>($AppSettingsTable.$convertertheme);
+  static const VerificationMeta _plusOwnedMeta = const VerificationMeta(
+    'plusOwned',
+  );
+  @override
+  late final GeneratedColumn<bool> plusOwned = GeneratedColumn<bool>(
+    'plus_owned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("plus_owned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -849,6 +864,7 @@ class $AppSettingsTable extends AppSettings
     permissionRequested,
     promptDismissed,
     theme,
+    plusOwned,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -892,6 +908,12 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('plus_owned')) {
+      context.handle(
+        _plusOwnedMeta,
+        plusOwned.isAcceptableOrUnknown(data['plus_owned']!, _plusOwnedMeta),
+      );
+    }
     return context;
   }
 
@@ -929,6 +951,10 @@ class $AppSettingsTable extends AppSettings
           data['${effectivePrefix}theme'],
         )!,
       ),
+      plusOwned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}plus_owned'],
+      )!,
     );
   }
 
@@ -954,6 +980,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
   /// Added in schema version 2.
   final ThemeChoice theme;
+
+  /// Whether Angel Messages Plus was bought. Added in schema version 5.
+  final bool plusOwned;
   const AppSettingsRow({
     required this.id,
     required this.schedule,
@@ -961,6 +990,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.permissionRequested,
     required this.promptDismissed,
     required this.theme,
+    required this.plusOwned,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -981,6 +1011,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         $AppSettingsTable.$convertertheme.toSql(theme),
       );
     }
+    map['plus_owned'] = Variable<bool>(plusOwned);
     return map;
   }
 
@@ -994,6 +1025,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       permissionRequested: Value(permissionRequested),
       promptDismissed: Value(promptDismissed),
       theme: Value(theme),
+      plusOwned: Value(plusOwned),
     );
   }
 
@@ -1015,6 +1047,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       theme: $AppSettingsTable.$convertertheme.fromJson(
         serializer.fromJson<String>(json['theme']),
       ),
+      plusOwned: serializer.fromJson<bool>(json['plusOwned']),
     );
   }
   @override
@@ -1031,6 +1064,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'theme': serializer.toJson<String>(
         $AppSettingsTable.$convertertheme.toJson(theme),
       ),
+      'plusOwned': serializer.toJson<bool>(plusOwned),
     };
   }
 
@@ -1041,6 +1075,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     bool? permissionRequested,
     bool? promptDismissed,
     ThemeChoice? theme,
+    bool? plusOwned,
   }) => AppSettingsRow(
     id: id ?? this.id,
     schedule: schedule ?? this.schedule,
@@ -1048,6 +1083,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     permissionRequested: permissionRequested ?? this.permissionRequested,
     promptDismissed: promptDismissed ?? this.promptDismissed,
     theme: theme ?? this.theme,
+    plusOwned: plusOwned ?? this.plusOwned,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -1063,6 +1099,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ? data.promptDismissed.value
           : this.promptDismissed,
       theme: data.theme.present ? data.theme.value : this.theme,
+      plusOwned: data.plusOwned.present ? data.plusOwned.value : this.plusOwned,
     );
   }
 
@@ -1074,7 +1111,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('lastSyncedAt: $lastSyncedAt, ')
           ..write('permissionRequested: $permissionRequested, ')
           ..write('promptDismissed: $promptDismissed, ')
-          ..write('theme: $theme')
+          ..write('theme: $theme, ')
+          ..write('plusOwned: $plusOwned')
           ..write(')'))
         .toString();
   }
@@ -1087,6 +1125,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     permissionRequested,
     promptDismissed,
     theme,
+    plusOwned,
   );
   @override
   bool operator ==(Object other) =>
@@ -1097,7 +1136,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.lastSyncedAt == this.lastSyncedAt &&
           other.permissionRequested == this.permissionRequested &&
           other.promptDismissed == this.promptDismissed &&
-          other.theme == this.theme);
+          other.theme == this.theme &&
+          other.plusOwned == this.plusOwned);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -1107,6 +1147,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<bool> permissionRequested;
   final Value<bool> promptDismissed;
   final Value<ThemeChoice> theme;
+  final Value<bool> plusOwned;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.schedule = const Value.absent(),
@@ -1114,6 +1155,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.permissionRequested = const Value.absent(),
     this.promptDismissed = const Value.absent(),
     this.theme = const Value.absent(),
+    this.plusOwned = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1122,6 +1164,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.permissionRequested = const Value.absent(),
     this.promptDismissed = const Value.absent(),
     this.theme = const Value.absent(),
+    this.plusOwned = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -1130,6 +1173,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<bool>? permissionRequested,
     Expression<bool>? promptDismissed,
     Expression<String>? theme,
+    Expression<bool>? plusOwned,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1139,6 +1183,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         'permission_requested': permissionRequested,
       if (promptDismissed != null) 'prompt_dismissed': promptDismissed,
       if (theme != null) 'theme': theme,
+      if (plusOwned != null) 'plus_owned': plusOwned,
     });
   }
 
@@ -1149,6 +1194,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<bool>? permissionRequested,
     Value<bool>? promptDismissed,
     Value<ThemeChoice>? theme,
+    Value<bool>? plusOwned,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -1157,6 +1203,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       permissionRequested: permissionRequested ?? this.permissionRequested,
       promptDismissed: promptDismissed ?? this.promptDismissed,
       theme: theme ?? this.theme,
+      plusOwned: plusOwned ?? this.plusOwned,
     );
   }
 
@@ -1185,6 +1232,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         $AppSettingsTable.$convertertheme.toSql(theme.value),
       );
     }
+    if (plusOwned.present) {
+      map['plus_owned'] = Variable<bool>(plusOwned.value);
+    }
     return map;
   }
 
@@ -1196,7 +1246,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('lastSyncedAt: $lastSyncedAt, ')
           ..write('permissionRequested: $permissionRequested, ')
           ..write('promptDismissed: $promptDismissed, ')
-          ..write('theme: $theme')
+          ..write('theme: $theme, ')
+          ..write('plusOwned: $plusOwned')
           ..write(')'))
         .toString();
   }
@@ -1848,6 +1899,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> permissionRequested,
       Value<bool> promptDismissed,
       Value<ThemeChoice> theme,
+      Value<bool> plusOwned,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -1857,6 +1909,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> permissionRequested,
       Value<bool> promptDismissed,
       Value<ThemeChoice> theme,
+      Value<bool> plusOwned,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -1903,6 +1956,11 @@ class $$AppSettingsTableFilterComposer
         column: $table.theme,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<bool> get plusOwned => $composableBuilder(
+    column: $table.plusOwned,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -1943,6 +2001,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.theme,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get plusOwned => $composableBuilder(
+    column: $table.plusOwned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -1977,6 +2040,9 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<ThemeChoice, String> get theme =>
       $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<bool> get plusOwned =>
+      $composableBuilder(column: $table.plusOwned, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableManager
@@ -2016,6 +2082,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> permissionRequested = const Value.absent(),
                 Value<bool> promptDismissed = const Value.absent(),
                 Value<ThemeChoice> theme = const Value.absent(),
+                Value<bool> plusOwned = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 schedule: schedule,
@@ -2023,6 +2090,7 @@ class $$AppSettingsTableTableManager
                 permissionRequested: permissionRequested,
                 promptDismissed: promptDismissed,
                 theme: theme,
+                plusOwned: plusOwned,
               ),
           createCompanionCallback:
               ({
@@ -2032,6 +2100,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> permissionRequested = const Value.absent(),
                 Value<bool> promptDismissed = const Value.absent(),
                 Value<ThemeChoice> theme = const Value.absent(),
+                Value<bool> plusOwned = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 schedule: schedule,
@@ -2039,6 +2108,7 @@ class $$AppSettingsTableTableManager
                 permissionRequested: permissionRequested,
                 promptDismissed: promptDismissed,
                 theme: theme,
+                plusOwned: plusOwned,
               ),
           withReferenceMapper: (p0) => p0
               .map(

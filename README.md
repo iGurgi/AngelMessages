@@ -7,6 +7,11 @@ device. Messages are stored on the device, so the app works offline. The share
 button sends a message's text through any app on the phone. The heart saves a
 message to Favorites, which are free, unlimited and stored only on the device.
 
+Angel Messages Plus is a one-time purchase that unlocks extras. Everything the
+app offered before Plus stays free. No extras are built yet; `plusFeatures` in
+`lib/features/plus/domain/plus_feature.dart` lists them on the Plus screen, and
+should only name ones that are.
+
 ## Development
 
 After changing an annotated file, regenerate the code and commit the output:
@@ -25,6 +30,20 @@ running or building. Without it, the app uses only the messages in
 ```sh
 flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
 ```
+
+### Angel Messages Plus
+
+Plus is one non-consumable product, `angel_messages_plus`, in both stores. There
+is no server or account. Whether it is owned is saved in the app's database, so
+it works offline: read `plusOwned` from `UserSettings`.
+
+- A completed purchase is saved first and then confirmed with the store. The app
+  asks the store again whenever it is opened, which picks up approved, refunded
+  and unconfirmed purchases.
+- An empty or failed answer never removes Plus. The App Store reports refunds to
+  the app; Google Play only stops listing the purchase, so Plus stays unlocked
+  after a refund there.
+- Only Restore Purchase may show an App Store sign-in prompt.
 
 ## Branches and releases
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../messages/application/message_providers.dart';
@@ -12,8 +13,8 @@ import '../domain/notification_schedule.dart';
 import '../domain/theme_choice.dart';
 import 'enable_notifications.dart';
 
-/// The schedule choice, the notification status, the check for new messages and
-/// the theme choice.
+/// The schedule choice, the notification status, the check for new messages, the
+/// theme choice and the way to Plus.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -37,6 +38,8 @@ class SettingsScreen extends ConsumerWidget {
           ],
           const _Heading('Appearance'),
           const _SectionCard(child: _ThemePicker()),
+          const _Heading('Extras'),
+          const _SectionCard(child: _PlusTile()),
         ],
       ),
     ),
@@ -314,6 +317,23 @@ class _ThemePicker extends ConsumerWidget {
       if (!context.mounted) return;
       messenger.showSnackBar(_notSaved);
     }
+  }
+}
+
+class _PlusTile extends ConsumerWidget {
+  const _PlusTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(settingsProvider).value?.plusOwned ?? false;
+    return ListTile(
+      leading: const Icon(Icons.auto_awesome),
+      title: const Text('Angel Messages Plus'),
+      subtitle: Text(owned ? 'Unlocked' : 'A one-time purchase'),
+      trailing: const Icon(Icons.chevron_right),
+      // Pushed, so that going back returns here.
+      onTap: () => unawaited(context.push('/plus')),
+    );
   }
 }
 

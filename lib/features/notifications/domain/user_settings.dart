@@ -9,6 +9,7 @@ class UserSettings {
     required this.lastSyncedAt,
     required this.permissionRequested,
     required this.promptDismissed,
+    required this.plusOwned,
   });
 
   final NotificationSchedule schedule;
@@ -20,4 +21,7 @@ class UserSettings {
 
   /// Whether the user chose "Not now" on the Today screen.
   final bool promptDismissed;
+
+  /// Whether Angel Messages Plus is unlocked. Works offline.
+  final bool plusOwned;
 }
