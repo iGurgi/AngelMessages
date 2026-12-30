@@ -39,6 +39,46 @@ void main() {
     expect(times.last, '06-02 08:00');
   });
 
+  test('both has all 23 times in order', () {
+    expect(local(.both, 'UTC', DateTime.utc(2026, 6, 1), 24), [
+      '06-01 08:00', '06-01 09:00', '06-01 10:00', '06-01 11:00', //
+      '06-01 11:11', '06-01 12:00', '06-01 12:12', '06-01 13:00',
+      '06-01 13:11', '06-01 14:00', '06-01 14:22', '06-01 15:00',
+      '06-01 15:33', '06-01 16:00', '06-01 16:44', '06-01 17:00',
+      '06-01 17:55', '06-01 18:00', '06-01 19:00', '06-01 20:00',
+      '06-01 21:00', '06-01 22:00', '06-01 22:22', '06-02 08:00',
+    ]);
+    expect(
+      NotificationSchedule.both.times,
+      unorderedEquals([
+        ...NotificationSchedule.angelTimes.times,
+        ...NotificationSchedule.hourly.times,
+      ]),
+    );
+  });
+
+  test('turning options on and off', () {
+    for (final (schedule, option, on, expected)
+        in <(NotificationSchedule, NotificationSchedule, bool, Object?)>[
+          (.angelTimes, .hourly, true, NotificationSchedule.both),
+          (.hourly, .angelTimes, true, NotificationSchedule.both),
+          (.both, .angelTimes, false, NotificationSchedule.hourly),
+          (.both, .hourly, false, NotificationSchedule.angelTimes),
+          (.angelTimes, .angelTimes, false, null),
+          (.hourly, .hourly, false, null),
+          // Already in that state.
+          (.hourly, .hourly, true, NotificationSchedule.hourly),
+          (.hourly, .angelTimes, false, NotificationSchedule.hourly),
+          (.both, .hourly, true, NotificationSchedule.both),
+        ]) {
+      expect(
+        schedule.withOption(option, on: on),
+        expected,
+        reason: '$schedule with $option ${on ? 'on' : 'off'}',
+      );
+    }
+  });
+
   test('a time that is right now has passed', () {
     expect(local(.angelTimes, 'UTC', DateTime.utc(2026, 6, 1, 11, 11), 1), [
       '06-01 12:12',
