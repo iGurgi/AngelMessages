@@ -5,6 +5,7 @@ import 'package:angel_messages/app/font_license.dart';
 import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/app/theme.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
+import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +51,14 @@ void main() {
               reason: '$text on $surface',
             );
           }
+        }
+        final accents = theme.extension<MessageThemeColors>()!;
+        for (final messageTheme in MessageTheme.values) {
+          expect(
+            _contrast(accents.of(messageTheme), theme.cardTheme.color!),
+            greaterThanOrEqualTo(4.5),
+            reason: messageTheme.name,
+          );
         }
         expect(
           _contrast(colors.onPrimary, colors.primary),

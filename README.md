@@ -15,7 +15,8 @@ dart run build_runner build
 ```
 
 New messages are downloaded once a day from `GET {base}/messages`, which returns a
-JSON list of objects with `id`, `title`, `body` and `updatedAt`. "Check for new
+JSON list of objects with `id`, `title`, `body`, `updatedAt` and
+`theme`. "Check for new
 messages" in Settings downloads them right away. Pass the HTTPS base address when
 running or building. Without it, the app uses only the messages in
 `assets/messages/seed.json`, and Settings doesn't offer the check:

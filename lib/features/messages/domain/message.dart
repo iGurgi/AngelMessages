@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'message_theme.dart';
+
 part 'message.freezed.dart';
 part 'message.g.dart';
 
@@ -11,6 +13,10 @@ abstract class Message with _$Message {
     required String title,
     required String body,
     required DateTime updatedAt,
+
+    /// Null if the message has none, or one this version doesn't know yet.
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    MessageTheme? theme,
   }) = _Message;
 
   factory Message.fromJson(Map<String, dynamic> json) =>

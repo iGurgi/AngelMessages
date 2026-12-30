@@ -11,6 +11,7 @@ import 'package:angel_messages/features/messages/data/message_api.dart';
 import 'package:angel_messages/features/messages/data/message_sharer.dart';
 import 'package:angel_messages/features/messages/domain/message.dart';
 import 'package:angel_messages/features/messages/domain/message_picker.dart';
+import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/notifications/data/notification_gateway.dart';
 import 'package:angel_messages/features/notifications/domain/notification_status.dart';
@@ -22,11 +23,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-Message testMessage(String id, {String? title}) => Message(
+Message testMessage(String id, {String? title, MessageTheme? theme}) => Message(
   id: id,
   title: title ?? 'Title $id',
   body: 'Body $id',
   updatedAt: DateTime.utc(2026),
+  theme: theme,
 );
 
 class FakeNotificationGateway implements NotificationGateway {

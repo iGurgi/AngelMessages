@@ -25,6 +25,7 @@ List<String> _findProblems(String source, {required Set<String> starterIds}) {
         if (message.id.startsWith('starter-') &&
             !starterIds.contains(message.id))
           'unknown starter id',
+        if (message.theme == null) 'missing or unknown theme',
       ])
         'Message ${index + 1} (${message.id}): $problem',
   ];
@@ -46,6 +47,7 @@ void main() {
     'title': 'A title',
     'body': 'A body.',
     'updatedAt': '2026-12-30T00:00:00Z',
+    'theme': 'sky',
     ...changes,
   };
 
@@ -76,6 +78,14 @@ void main() {
       expect(checkEntry({field: ' '}), contains(endsWith('blank $field')));
     }
     expect(() => checkEntry({'updatedAt': ' '}), throwsFormatException);
+  });
+
+  test('rejects a missing or unknown theme', () {
+    for (final theme in [null, 'moon']) {
+      expect(checkEntry({'theme': theme}), [
+        endsWith('missing or unknown theme'),
+      ]);
+    }
   });
 
   test('rejects duplicate IDs', () {

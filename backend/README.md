@@ -14,6 +14,7 @@ Add an object to the list, open a pull request and merge it once the checks pass
     "id": "new-moon-wish",
     "title": "Make a quiet wish",
     "body": "The new moon is listening. Say it once, softly, and let it go.",
+    "theme": "sky",
     "updatedAt": "2026-12-30T00:00:00Z"
   }
 ]
@@ -22,11 +23,14 @@ Add an object to the list, open a pull request and merge it once the checks pass
 - `id`: any new, unique text. Don't start it with `starter-`.
 - `title`: up to 60 characters.
 - `body`: up to 300 characters.
+- `theme`: what it is about, which sets the picture, color and name on its card.
+  One of `trust`, `guidance`, `sky`, `nature`, `rest`, `courage`, `healing`,
+  `selfWorth`, `connection` or `joy`.
 - `updatedAt`: when you wrote or last changed the message, in UTC.
 
 ## Correct a message
 
-Change its `title` or `body`, set `updatedAt` to now, and keep the `id`. To
+Change its `title`, `body` or `theme`, set `updatedAt` to now, and keep the `id`. To
 correct a starter message, add an object with its ID, such as `starter-07`, and
 the full new text. Keep that object in the list afterwards.
 
