@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'app/font_license.dart';
 import 'app/router.dart';
+import 'app/startup_theme.dart';
 import 'features/background/application/background_refresh.dart';
 import 'features/notifications/application/notification_providers.dart';
 
@@ -15,12 +16,15 @@ Future<void> main() async {
   registerFontLicense();
   final container = ProviderContainer();
 
-  // Neither step may keep the app from opening.
+  // No step may keep the app from opening.
   await _guard('notifications', () => _connectNotifications(container));
+  final theme = await loadStartupTheme(
+    container.read(settingsRepositoryProvider),
+  );
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: const AngelMessagesApp(),
+      child: AngelMessagesApp(startupTheme: theme),
     ),
   );
   await _guard('background_refresh', registerBackgroundRefresh);

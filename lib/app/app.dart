@@ -4,11 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/notifications/application/app_refresher.dart';
+import '../features/notifications/application/notification_providers.dart';
+import '../features/notifications/domain/theme_choice.dart';
 import 'router.dart';
 import 'theme.dart';
 
 class AngelMessagesApp extends ConsumerStatefulWidget {
-  const AngelMessagesApp({super.key});
+  const AngelMessagesApp({super.key, this.startupTheme = .system});
+
+  /// Used until the settings have loaded, so the first frame has the right
+  /// theme.
+  final ThemeChoice startupTheme;
 
   @override
   ConsumerState<AngelMessagesApp> createState() => _AngelMessagesAppState();
@@ -34,10 +40,18 @@ class _AngelMessagesAppState extends ConsumerState<AngelMessagesApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Angel Messages',
-    theme: buildTheme(Brightness.light),
-    darkTheme: buildTheme(Brightness.dark),
-    routerConfig: ref.watch(routerProvider),
-  );
+  Widget build(BuildContext context) {
+    final saved = ref.watch(settingsProvider.select((s) => s.value?.theme));
+    return MaterialApp.router(
+      title: 'Angel Messages',
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: switch (saved ?? widget.startupTheme) {
+        .system => ThemeMode.system,
+        .light => ThemeMode.light,
+        .dark => ThemeMode.dark,
+      },
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
 }

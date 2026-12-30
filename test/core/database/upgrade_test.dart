@@ -1,0 +1,132 @@
+import 'dart:io';
+
+import 'package:angel_messages/core/database/app_database.dart';
+import 'package:angel_messages/features/messages/application/message_providers.dart';
+import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
+import 'package:angel_messages/features/notifications/domain/theme_choice.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import '../../support/fakes.dart';
+
+/// The tables exactly as version 1 of the app created them.
+const _version1 = '''
+CREATE TABLE "messages" ("id" TEXT NOT NULL, "title" TEXT NOT NULL, "body" TEXT NOT NULL, "updated_at" INTEGER NOT NULL, "shown_count" INTEGER NOT NULL DEFAULT 0, "last_shown_at" INTEGER NULL, PRIMARY KEY ("id"));
+CREATE TABLE "planned_slots" ("notify_at" INTEGER NOT NULL, "message_id" TEXT NULL REFERENCES messages (id), PRIMARY KEY ("notify_at"));
+CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 0, "schedule" TEXT NOT NULL DEFAULT 'angelTimes', "last_synced_at" INTEGER NULL, "permission_requested" INTEGER NOT NULL DEFAULT 0 CHECK ("permission_requested" IN (0, 1)), "prompt_dismissed" INTEGER NOT NULL DEFAULT 0 CHECK ("prompt_dismissed" IN (0, 1)), PRIMARY KEY ("id"));
+INSERT INTO messages VALUES ('a', 'Title a', 'Body a', 1700000000, 3, 1700000100);
+INSERT INTO messages VALUES ('b', 'Title b', 'Body b', 1700000000, 2, NULL);
+INSERT INTO planned_slots VALUES (1800000000, 'b'), (1800003600, NULL);
+INSERT INTO app_settings VALUES (1, 'both', 1700000200, 1, 1);
+PRAGMA user_version = 1;
+''';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late File file;
+
+  /// A plain connection, to look at the file without the app's code.
+  late Database raw;
+
+  setUp(() {
+    final dir = Directory.systemTemp.createTempSync('angel_messages');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    file = File('${dir.path}/db');
+    raw = sqlite3.open(file.path);
+    addTearDown(raw.close);
+    configureConnection(raw);
+    raw.execute(_version1);
+  });
+
+  TestApp open() {
+    final app = TestApp(
+      database: AppDatabase(
+        NativeDatabase.createInBackground(file, setup: configureConnection),
+      ),
+    );
+    addTearDown(app.close);
+    return app;
+  }
+
+  Map<String, List<List<Object?>>> contents() => {
+    for (final (table, columns) in [
+      ('messages', '*'),
+      ('planned_slots', '*'),
+      (
+        'app_settings',
+        'id, schedule, last_synced_at, permission_requested, prompt_dismissed',
+      ),
+    ])
+      table: raw.select('SELECT $columns FROM $table ORDER BY 1').rows,
+  };
+
+  test('updating from version 1 keeps everything', () async {
+    final before = contents();
+    final app = open();
+    final settings = await app.container
+        .read(settingsRepositoryProvider)
+        .load();
+
+    expect(settings.theme, ThemeChoice.system);
+    expect(settings.schedule, NotificationSchedule.both);
+    expect(settings.permissionRequested, isTrue);
+    expect(settings.promptDismissed, isTrue);
+    expect(
+      settings.lastSyncedAt!.isAtSameMomentAs(
+        DateTime.fromMillisecondsSinceEpoch(1700000200 * 1000),
+      ),
+      isTrue,
+    );
+    expect(contents(), before);
+    expect(raw.userVersion, 2);
+    final states = await app.container
+        .read(messageRepositoryProvider)
+        .shownStates();
+    expect({for (final s in states) s.id: s.count}, {'a': 3, 'b': 2});
+  });
+
+  test('an updated database has the same columns as a new one', () async {
+    final updated = open();
+    final fresh = TestApp();
+    addTearDown(fresh.close);
+    Future<List<Map<String, Object?>>> columns(TestApp app) async => [
+      for (final row
+          in await app.db
+              .customSelect("SELECT * FROM pragma_table_info('app_settings')")
+              .get())
+        row.data,
+    ];
+    expect(await columns(updated), await columns(fresh));
+  });
+
+  test('the app and the background task can update together', () async {
+    final before = contents();
+    // While this lock is held, both connections find version 1 and wait.
+    raw.execute('BEGIN IMMEDIATE');
+    final loads = [
+      for (final app in [open(), open()])
+        app.container.read(settingsRepositoryProvider).load(),
+    ];
+    final both = Future.wait(loads);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    raw.execute('COMMIT');
+
+    expect((await both).map((s) => s.theme), [
+      ThemeChoice.system,
+      ThemeChoice.system,
+    ]);
+    expect(contents(), before);
+    expect(raw.userVersion, 2);
+  });
+
+  test('an update that stopped before saving its version continues', () async {
+    await open().container.read(settingsRepositoryProvider).load();
+    raw.userVersion = 1;
+    final settings = open().container.read(settingsRepositoryProvider);
+    expect((await settings.load()).theme, ThemeChoice.system);
+    expect(raw.userVersion, 2);
+  });
+}
