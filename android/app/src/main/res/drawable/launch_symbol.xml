@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later show this at 288dp, so older versions do too. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="144"
+    android:viewportHeight="144">
+    <group
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:fillColor="@color/launch_symbol"
+            android:pathData="M54,37 C55.5,52 59,57 73,60 C59,63 55.5,68 54,84 C52.5,68 49,63 35,60 C49,57 52.5,52 54,37 Z"/>
+        <path
+            android:pathData="M41,30 A13,4 0 1,1 67,30 A13,4 0 1,1 41,30 Z"
+            android:strokeColor="@color/launch_symbol"
+            android:strokeWidth="2.4"/>
+    </group>
+</vector>

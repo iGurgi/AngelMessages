@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The night sky from SkyColors in lib/app/theme.dart, in light mode too. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#FF0A0D2C"
+        android:centerColor="#FF1A1A4A"
+        android:endColor="#FF38275F"/>
+</shape>
