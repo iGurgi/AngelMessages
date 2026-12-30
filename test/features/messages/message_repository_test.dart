@@ -42,6 +42,20 @@ void main() {
     expect(await counts(), {'a': 1});
   });
 
+  test('saving returns how many messages were new', () async {
+    expect(await messages.saveMessages([testMessage('a')]), 1);
+    expect(
+      await messages.saveMessages([
+        testMessage('a', title: 'New title'),
+        testMessage('b'),
+        testMessage('c'),
+      ]),
+      2,
+    );
+    expect(await messages.saveMessages([testMessage('a')]), 0);
+    expect(await messages.saveMessages([]), 0);
+  });
+
   test('new messages start at the lowest current count', () async {
     await messages.saveMessages([testMessage('a')]);
     await messages.open('a');

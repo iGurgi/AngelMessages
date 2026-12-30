@@ -15,9 +15,10 @@ dart run build_runner build
 ```
 
 New messages are downloaded once a day from `GET {base}/messages`, which returns a
-JSON list of objects with `id`, `title`, `body` and `updatedAt`. Pass the HTTPS
-base address when running or building. Without it, the app uses only the messages
-in `assets/messages/seed.json`:
+JSON list of objects with `id`, `title`, `body` and `updatedAt`. "Check for new
+messages" in Settings downloads them right away. Pass the HTTPS base address when
+running or building. Without it, the app uses only the messages in
+`assets/messages/seed.json`, and Settings doesn't offer the check:
 
 ```sh
 flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com

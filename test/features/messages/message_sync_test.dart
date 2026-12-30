@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,6 +6,7 @@ import 'package:angel_messages/features/messages/application/message_providers.d
 import 'package:angel_messages/features/messages/data/message_api.dart';
 import 'package:angel_messages/features/messages/data/message_repository.dart';
 import 'package:angel_messages/features/messages/data/message_sync_service.dart';
+import 'package:angel_messages/features/messages/domain/message_sync_result.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,9 @@ class _Adapter implements HttpClientAdapter {
   int status = 200;
   String body = '[]';
   bool offline = false;
+
+  /// Holds back responses until it completes.
+  Completer<void>? gate;
   final requests = <Uri>[];
 
   @override
@@ -25,6 +30,7 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options.uri);
+    await gate?.future;
     if (offline) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -43,6 +49,12 @@ class _Adapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+Matcher updated(int newMessages) => isA<MessagesUpdated>().having(
+  (result) => result.newMessages,
+  'newMessages',
+  newMessages,
+);
 
 void main() {
   late TestApp app;
@@ -79,7 +91,7 @@ void main() {
       testMessage('a', title: 'Updated'),
       testMessage('b'),
     ]);
-    expect(await sync.syncIfDue(), isTrue);
+    expect(await sync.syncIfDue(), updated(1));
     expect(adapter.requests, [Uri.parse('https://example.com/v1/messages')]);
     expect((await messages.find('a'))!.title, 'Updated');
     expect(await messages.find('b'), testMessage('b'));
@@ -87,25 +99,69 @@ void main() {
   });
 
   test('syncs again only after 24 hours', () async {
-    expect(await sync.syncIfDue(), isTrue);
+    expect(await sync.syncIfDue(), updated(0));
     app.now = app.now.add(const Duration(hours: 24));
-    expect(await sync.syncIfDue(), isFalse);
+    expect(await sync.syncIfDue(), isA<SyncNotDue>());
     app.now = app.now.add(const Duration(seconds: 1));
-    expect(await sync.syncIfDue(), isTrue);
+    expect(await sync.syncIfDue(), updated(0));
+  });
+
+  test('a manual sync ignores the 24-hour wait', () async {
+    expect(await sync.syncIfDue(), updated(0));
+    expect(await sync.sync(), updated(0));
+    expect(adapter.requests, hasLength(2));
+  });
+
+  test('calls during a download share it', () async {
+    adapter
+      ..body = jsonEncode([testMessage('b')])
+      ..gate = Completer();
+    final automatic = sync.syncIfDue();
+    while (adapter.requests.isEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    final others = [sync.sync(), sync.syncIfDue()];
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    adapter.gate!.complete();
+    expect(await automatic, updated(1));
+    expect(await Future.wait(others), everyElement(updated(1)));
+    expect(adapter.requests, hasLength(1));
+
+    // The next call downloads again.
+    expect(await sync.sync(), updated(0));
+    expect(adapter.requests, hasLength(2));
+  });
+
+  test('a shared download that fails can be tried again', () async {
+    adapter.offline = true;
+    expect(
+      await Future.wait([sync.sync(), sync.sync()]),
+      everyElement(isA<SyncOffline>()),
+    );
+    expect(adapter.requests, hasLength(1));
+    adapter.offline = false;
+    expect(await sync.sync(), updated(0));
+  });
+
+  test('a build without an address says so', () async {
+    final service = app.container.read(messageSyncServiceProvider);
+    expect(await service.sync(), isA<SyncNotConfigured>());
+    final settings = app.container.read(settingsRepositoryProvider);
+    expect((await settings.load()).lastSyncedAt, isNull);
   });
 
   test('being offline is silent and retried', () async {
     adapter.offline = true;
-    expect(await sync.syncIfDue(), isFalse);
+    expect(await sync.syncIfDue(), isA<SyncOffline>());
     await expectUntouched();
     expect(errors, isEmpty);
     adapter.offline = false;
-    expect(await sync.syncIfDue(), isTrue);
+    expect(await sync.syncIfDue(), updated(0));
   });
 
   test('a server error is logged', () async {
     adapter.status = 500;
-    expect(await sync.sync(), isFalse);
+    expect(await sync.sync(), isA<SyncFailed>());
     await expectUntouched();
     expect(errors, hasLength(1));
   });
@@ -122,7 +178,7 @@ void main() {
   ]) {
     test('malformed data is logged: $name', () async {
       adapter.body = body;
-      expect(await sync.sync(), isFalse);
+      expect(await sync.sync(), isA<SyncFailed>());
       await expectUntouched();
       expect(errors, hasLength(1));
     });
