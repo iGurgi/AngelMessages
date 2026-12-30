@@ -17,6 +17,18 @@ void main() {
     expect(png.getUint8(25), 2, reason: 'color type 2 is RGB without alpha');
   });
 
+  test('the Android notification icon has the shapes of the app icon', () {
+    List<String?> shapes(String name) => [
+      for (final match in RegExp('android:pathData="([^"]+)"').allMatches(
+        File('android/app/src/main/res/drawable/$name.xml').readAsStringSync(),
+      ))
+        match.group(1),
+    ];
+    final appIcon = shapes('ic_launcher_foreground');
+    expect(appIcon, isNotEmpty);
+    expect(shapes('ic_notification'), appIcon);
+  });
+
   test('launch screens use the theme colors', () {
     final ios = File(
       'ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json',
