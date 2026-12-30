@@ -63,7 +63,9 @@ class MessageRepository {
   /// Marks every message whose notification time has passed as shown.
   Future<void> recordPastSlots() {
     return _db.writeTransaction(() async {
-      final isPast = _db.plannedSlots.notifyAt.isSmallerOrEqualValue(_clock());
+      final now = _clock();
+      await _lowerFutureShownTimes(now);
+      final isPast = _db.plannedSlots.notifyAt.isSmallerOrEqualValue(now);
       final past =
           await (_db.select(_db.plannedSlots)
                 ..where((_) => isPast)
@@ -74,6 +76,26 @@ class MessageRepository {
       }
       await (_db.delete(_db.plannedSlots)..where((_) => isPast)).go();
     });
+  }
+
+  /// Messages shown while the device clock was ahead have future times once it
+  /// is corrected, and would stay the most recent until those times pass.
+  ///
+  /// Times are stored in whole seconds. Placing these messages one second apart
+  /// just before [now] keeps their order, and a message shown right now still
+  /// comes after them.
+  Future<void> _lowerFutureShownTimes(DateTime now) async {
+    final rows =
+        await (_db.select(_db.messages)
+              ..where((m) => m.lastShownAt.isBiggerThanValue(now))
+              ..orderBy([(m) => OrderingTerm.desc(m.lastShownAt)]))
+            .get();
+    for (final (index, row) in rows.indexed) {
+      final shownAt = now.subtract(Duration(seconds: index + 1));
+      await (_db.update(_db.messages)..where((m) => m.id.equals(row.id))).write(
+        MessagesCompanion(lastShownAt: Value(shownAt)),
+      );
+    }
   }
 
   /// The message shown most recently. On a first launch nothing has been shown

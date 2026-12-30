@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_repository.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -59,6 +60,50 @@ void main() {
     await messages.open('b');
     expect(await counts(), {'a': 1, 'b': 1});
   });
+
+  test('Today keeps changing after the clock was ahead', () async {
+    await messages.saveMessages([
+      for (final id in ['a', 'b', 'c', 'd']) testMessage(id),
+    ]);
+    final realTime = app.now;
+    app.now = realTime.add(const Duration(days: 30));
+    // Not in alphabetical order, so that a tie cannot pass by chance.
+    for (final id in ['c', 'a', 'b']) {
+      await messages.open(id);
+      app.now = app.now.add(const Duration(hours: 1));
+    }
+
+    app.now = realTime;
+    expect((await messages.currentMessage())!.id, 'b');
+    // Even within the same second, a newly shown message comes first.
+    await messages.open('d');
+    expect((await messages.currentMessage())!.id, 'd');
+    expect(await counts(), {'a': 1, 'b': 1, 'c': 1, 'd': 1});
+  });
+
+  test(
+    'a planned message replaces one shown while the clock was ahead',
+    () async {
+      await messages.saveMessages([testMessage('a'), testMessage('b')]);
+      final realTime = app.now;
+      app.now = realTime.add(const Duration(days: 30));
+      await messages.open('a');
+
+      app.now = realTime;
+      await messages.recordPastSlots();
+      final slot = realTime.add(const Duration(hours: 1));
+      await app.db
+          .into(app.db.plannedSlots)
+          .insert(
+            PlannedSlotsCompanion.insert(
+              notifyAt: slot,
+              messageId: const Value('b'),
+            ),
+          );
+      app.now = slot;
+      expect((await messages.currentMessage())!.id, 'b');
+    },
+  );
 
   test('opening an unknown message returns null', () async {
     expect(await messages.open('missing'), isNull);
