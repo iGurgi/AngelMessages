@@ -32,7 +32,12 @@ flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
 | `release` | What testers have | Xcode Cloud, then TestFlight |
 
 Merging to `main` does not send a build to TestFlight. When `main` is ready for
-testers and Flutter CI has passed on its latest commit, move `release` up to it:
+testers:
+
+1. Update `ios/TestFlight/WhatToTest.en-US.txt` for what changed since `release`
+   (`git log origin/release..origin/main`), and merge it to `main`.
+2. Once Flutter CI has passed on the latest commit of `main`, move `release` up
+   to it:
 
 ```sh
 git fetch origin && git push origin origin/main:release
@@ -51,6 +56,10 @@ Its start condition should be changes to the `release` branch only.
 
 The build number comes from Xcode Cloud. The version users see comes from
 `version:` in `pubspec.yaml`.
+
+Xcode Cloud fills in TestFlight's "What to Test" from
+`ios/TestFlight/WhatToTest.en-US.txt`. Write it for testers: what to try, in
+plain text, without commit titles or PR numbers.
 
 To turn on message sync in these builds, set `MESSAGES_API_BASE_URL` as an
 environment variable in the Xcode Cloud workflow.
