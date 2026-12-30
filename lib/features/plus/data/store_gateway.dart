@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -38,9 +39,15 @@ abstract interface class StoreGateway {
 }
 
 class InAppPurchaseGateway implements StoreGateway {
-  InAppPurchaseGateway([this._injected]);
+  InAppPurchaseGateway([
+    this._injected,
+    this._appleEntitlements = SK2Transaction.currentEntitlements,
+  ]);
 
   final InAppPurchase? _injected;
+
+  /// The App Store transactions that StoreKit verified and that still count.
+  final Future<List<SK2Transaction>> Function() _appleEntitlements;
 
   /// Connects to the store when first used.
   late final InAppPurchase _store = _injected ?? InAppPurchase.instance;
@@ -50,7 +57,7 @@ class InAppPurchaseGateway implements StoreGateway {
   @override
   Stream<StorePurchase> get updates => _store.purchaseStream
       .expand((purchases) => purchases)
-      .map(_fromDetails)
+      .asyncMap(_fromUpdate)
       .where((purchase) => purchase != null)
       .cast();
 
@@ -113,7 +120,7 @@ class InAppPurchaseGateway implements StoreGateway {
 
   Future<List<StorePurchase>> _applePurchases() async {
     final (entitled, all, unfinished) = await (
-      SK2Transaction.currentEntitlements(),
+      _appleEntitlements(),
       // Also has refunded purchases.
       SK2Transaction.transactions(),
       SK2Transaction.unfinishedTransactions(),
@@ -142,6 +149,29 @@ class InAppPurchaseGateway implements StoreGateway {
               : null,
         ),
   ];
+
+  /// The plugin also reports App Store purchases that StoreKit could not verify
+  /// as completed. Those count as failed, which makes the app look at the
+  /// verified purchases before it says so.
+  Future<StorePurchase?> _fromUpdate(PurchaseDetails details) async {
+    final purchase = _fromDetails(details);
+    if (purchase?.state != .owned || details is! SK2PurchaseDetails) {
+      return purchase;
+    }
+    try {
+      final verified = await _appleEntitlements();
+      if (verified.any((t) => t.id == details.purchaseID)) return purchase;
+    } on Exception catch (error, stackTrace) {
+      developer.log(
+        'Could not verify a purchase',
+        name: 'plus',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return const StorePurchase(.failed);
+  }
 
   /// Null for other products.
   StorePurchase? _fromDetails(PurchaseDetails details) {

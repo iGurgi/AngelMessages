@@ -142,6 +142,38 @@ void main() {
     expect(find.textContaining("The store can't be reached"), findsNothing);
   });
 
+  testWidgets('explains unreadable settings and tries again', (tester) async {
+    final app = TestApp();
+    addTearDown(app.close);
+    addTearDown(() => tester.pumpWidget(const SizedBox()));
+    await app.db.customStatement(
+      'ALTER TABLE app_settings RENAME COLUMN plus_owned TO broken',
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: app.container,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const PlusScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining("Your settings couldn't be loaded"),
+      findsOneWidget,
+    );
+    expect(find.text(buy), findsNothing);
+
+    await app.db.customStatement(
+      'ALTER TABLE app_settings RENAME COLUMN broken TO plus_owned',
+    );
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text(buy), findsOneWidget);
+    expect(find.textContaining("couldn't be loaded"), findsNothing);
+  });
+
   testWidgets('Plus stays unlocked offline', (tester) async {
     await show(tester, owned: true, prepare: (store) => store.offline = true);
     expect(find.text(unlocked), findsOneWidget);

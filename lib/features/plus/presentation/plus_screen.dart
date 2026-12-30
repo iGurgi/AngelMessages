@@ -48,7 +48,13 @@ class _PlusScreenState extends ConsumerState<PlusScreen> {
               // Neither offers nor hides the purchase until that is known.
               if (settings.value?.plusOwned case final owned?)
                 owned ? const _Owned() : const _Offer()
-              else if (!settings.hasError)
+              else if (settings.hasError)
+                _SettingsError(
+                  onRetry: settings.isLoading
+                      ? null
+                      : () => ref.invalidate(settingsProvider),
+                )
+              else
                 const Center(child: CircularProgressIndicator.adaptive()),
             ],
           ),
@@ -120,6 +126,29 @@ class _Owned extends StatelessWidget {
   Widget build(BuildContext context) => const _Note(
     icon: Icons.check_circle_outline,
     text: 'Plus is unlocked. Thank you for your support!',
+  );
+}
+
+class _SettingsError extends StatelessWidget {
+  const _SettingsError({required this.onRetry});
+
+  /// Null while trying again.
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 12,
+    children: [
+      const _Note(
+        icon: Icons.info_outline,
+        text: "Your settings couldn't be loaded. Please try again.",
+      ),
+      FilledButton(
+        onPressed: onRetry,
+        child: _ButtonLabel('Try again', busy: onRetry == null),
+      ),
+    ],
   );
 }
 

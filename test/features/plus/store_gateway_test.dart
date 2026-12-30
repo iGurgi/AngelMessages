@@ -136,10 +136,12 @@ class _FakePlugin extends Fake implements InAppPurchase {
 void main() {
   late _FakePlugin plugin;
   late InAppPurchaseGateway gateway;
+  late Future<List<SK2Transaction>> Function() entitlements;
 
   setUp(() {
     plugin = _FakePlugin();
-    gateway = InAppPurchaseGateway(plugin);
+    entitlements = () async => [_transaction('1')];
+    gateway = InAppPurchaseGateway(plugin, () => entitlements());
   });
 
   Future<List<StorePurchase>> updatesFor(List<PurchaseDetails> details) async {
@@ -190,6 +192,19 @@ void main() {
     // Unfinished transactions would block buying Plus again.
     await refund.single.confirm!();
     expect(plugin.completed, hasLength(1));
+  });
+
+  test('does not accept a purchase StoreKit could not verify', () async {
+    for (final answer in <Future<List<SK2Transaction>> Function()>[
+      () async => [],
+      () async => [_transaction('2')],
+      () async => throw Exception('StoreKit'),
+    ]) {
+      entitlements = answer;
+      final update = await updatesFor([_apple(_transaction('1'))]);
+      expect(update.single.state, StorePurchaseState.failed);
+      expect(update.single.confirm, isNull);
+    }
   });
 
   test('confirms Google purchases and notices when that fails', () async {
