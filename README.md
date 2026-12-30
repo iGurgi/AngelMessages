@@ -66,4 +66,5 @@ Xcode Cloud fills in TestFlight's "What to Test" from
 plain text, without commit titles or PR numbers.
 
 To turn on message sync in these builds, set `MESSAGES_API_BASE_URL` as an
-environment variable in the Xcode Cloud workflow.
+environment variable in the Xcode Cloud workflow. The `ci_post_clone.sh` log of
+each build says whether sync is on and which address it uses.
