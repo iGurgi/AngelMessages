@@ -28,6 +28,10 @@ abstract interface class StoreGateway {
   /// Throws if the store can't be asked.
   Future<List<StorePurchase>> purchases();
 
+  /// Whether [purchases] includes pending ones, so that a missing one was
+  /// declined or has expired. The App Store never lists them.
+  bool get listsPending;
+
   /// Like [purchases], but may ask the user to sign in to the store. Only for
   /// when the user asks to restore a purchase.
   Future<List<StorePurchase>> restore();
@@ -71,6 +75,9 @@ class InAppPurchaseGateway implements StoreGateway {
     );
     if (!shown) throw const StoreUnavailableException('No purchase sheet');
   }
+
+  @override
+  bool get listsPending => defaultTargetPlatform == TargetPlatform.android;
 
   @override
   Future<List<StorePurchase>> purchases() =>

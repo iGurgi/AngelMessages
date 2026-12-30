@@ -227,6 +227,7 @@ void main() {
   test('lists Google purchases, keeping pending ones pending', () async {
     debugDefaultTargetPlatformOverride = .android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(gateway.listsPending, isTrue);
     plugin.past = QueryPurchaseDetailsResponse(
       pastPurchases: [_google(.pending), _google(.purchased)],
     );
@@ -244,6 +245,12 @@ void main() {
       gateway.purchases(),
       throwsA(isA<StoreUnavailableException>()),
     );
+  });
+
+  test('does not expect the App Store to list pending purchases', () {
+    debugDefaultTargetPlatformOverride = .iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(gateway.listsPending, isFalse);
   });
 
   test('lists each App Store transaction once', () async {

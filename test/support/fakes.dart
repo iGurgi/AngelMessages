@@ -138,6 +138,9 @@ class FakeStoreGateway implements StoreGateway {
   List<StorePurchase> known = [];
   bool offline = false;
 
+  @override
+  bool listsPending = true;
+
   /// How the store answers. Tests can replace these to fail or to answer later.
   late Future<String> Function() onLoadPrice = () async => _online('€4.99');
   late Future<void> Function() onBuy = () async => _online(null);

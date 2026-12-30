@@ -121,9 +121,20 @@ class PlusPurchases extends _$PlusPurchases {
   /// Returns whether an owned or pending purchase was found.
   Future<bool> _check(Future<List<StorePurchase>> Function() read) async {
     final unlocks = _unlocks;
+    final before = state;
     final purchases = await read();
     if (!ref.mounted) return false;
-    return _apply(purchases, outdated: unlocks != _unlocks);
+    final found = await _apply(purchases, outdated: unlocks != _unlocks);
+    // A purchase that became pending after the store was asked changes the
+    // state, and must stay.
+    if (!found &&
+        ref.mounted &&
+        identical(state, before) &&
+        before.notice == .pending &&
+        ref.read(storeGatewayProvider).listsPending) {
+      state = PlusStatus(running: before.running);
+    }
+    return found;
   }
 
   /// If [outdated], a purchase was completed after the store was asked, so a

@@ -148,6 +148,42 @@ void main() {
       expect(status().notice, PlusNotice.pending);
     });
 
+    test('a declined purchase is no longer shown as pending', () async {
+      store.known = [const StorePurchase(.pending)];
+      await purchases.check();
+      store.offline = true;
+      await purchases.check();
+      expect(status().notice, PlusNotice.pending);
+
+      store
+        ..offline = false
+        ..known = [];
+      await purchases.check();
+      expect(status().notice, isNull);
+      expect(await owned(), isFalse);
+    });
+
+    test(
+      'a store that never lists pending purchases keeps the notice',
+      () async {
+        store.listsPending = false;
+        await report(const StorePurchase(.pending));
+        await purchases.check();
+        expect(status().notice, PlusNotice.pending);
+      },
+    );
+
+    test('a purchase that becomes pending during a check stays', () async {
+      await report(const StorePurchase(.pending));
+      final answer = Completer<List<StorePurchase>>();
+      store.onPurchases = () => answer.future;
+      final check = purchases.check();
+      await report(const StorePurchase(.pending));
+      answer.complete([]);
+      await check;
+      expect(status().notice, PlusNotice.pending);
+    });
+
     test('tries again to confirm a purchase', () async {
       var attempts = 0;
       store.known = [
