@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:sqlite3/common.dart';
@@ -63,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
           name: 'angel_messages',
           native: const DriftNativeOptions(
             shareAcrossIsolates: true,
-            setup: _configureConnection,
+            setup: configureConnection,
           ),
         ),
       );
@@ -93,7 +95,14 @@ class AppDatabase extends _$AppDatabase {
 
 /// The background task may use a separate Flutter engine, where drift cannot
 /// share its connection. SQLite then has to wait for the other side's lock.
-void _configureConnection(CommonDatabase db) {
-  db.execute('PRAGMA busy_timeout = 5000');
+///
+/// Waits at least 5 seconds for that lock. `PRAGMA busy_timeout` can give up
+/// after about 70 ms in debug builds and tests, because the Dart profiler
+/// interrupts SQLite's own sleeps. Setting it would also replace this handler.
+void configureConnection(CommonDatabase db) {
+  db.busyHandler = (count) {
+    sleep(const Duration(milliseconds: 5));
+    return count < 1000;
+  };
   db.execute('PRAGMA journal_mode = WAL');
 }
