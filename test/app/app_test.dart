@@ -137,7 +137,12 @@ void main() {
     final settings = await app.container
         .read(settingsRepositoryProvider)
         .load();
-    expect(settings.schedule.name, 'hourly');
+    expect(settings.schedule.name, 'both');
+    expect(app.gateway.queue.map((n) => n.at.minute), containsAll([0, 11]));
+
+    await tester.tap(find.text('Angel times'));
+    await tester.pumpAndSettle();
+    expect(app.gateway.queue, hasLength(60));
     expect(app.gateway.queue.map((n) => n.at.minute), everyElement(0));
     await stop(tester, app);
   });

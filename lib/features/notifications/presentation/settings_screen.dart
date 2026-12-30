@@ -62,46 +62,122 @@ class _Heading extends StatelessWidget {
   }
 }
 
-class _SchedulePicker extends ConsumerWidget {
+class _SchedulePicker extends ConsumerStatefulWidget {
   const _SchedulePicker();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(settingsProvider).value?.schedule;
-    return RadioGroup<NotificationSchedule>(
-      groupValue: selected,
-      onChanged: (schedule) {
-        if (schedule == null) return;
-        ref.read(appRefresherProvider.notifier).setSchedule(schedule);
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          spacing: 8,
-          children: [
-            for (final schedule in NotificationSchedule.values)
-              _ScheduleOption(schedule, selected: schedule == selected),
-          ],
-        ),
+  ConsumerState<_SchedulePicker> createState() => _SchedulePickerState();
+}
+
+class _SchedulePickerState extends ConsumerState<_SchedulePicker> {
+  /// What the user picked on this screen. Saving also refills the queue, which
+  /// takes a moment, and a quick second tap has to build on the first.
+  NotificationSchedule? _picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final stored = ref.watch(settingsProvider).value?.schedule;
+    final selected = _picked ?? stored;
+    String format(TimeOfDaySlot time) =>
+        TimeOfDay(hour: time.hour, minute: time.minute).format(context);
+    Widget option(
+      NotificationSchedule schedule, {
+      required String title,
+      required Widget times,
+    }) => _ScheduleOption(
+      title: title,
+      times: times,
+      selected: selected?.includes(schedule) ?? false,
+      onChanged: (on) => _select(selected, schedule, on: on),
+    );
+
+    final hourly = NotificationSchedule.hourly.times;
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        spacing: 8,
+        children: [
+          option(
+            .angelTimes,
+            title: 'Angel times',
+            times: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final time in NotificationSchedule.angelTimes.times)
+                    _TimeChip(format(time)),
+                ],
+              ),
+            ),
+          ),
+          option(
+            .hourly,
+            title: 'Every hour',
+            times: Text(
+              'On the hour, ${format(hourly.first)} to ${format(hourly.last)}',
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Future<void> _select(
+    NotificationSchedule? current,
+    NotificationSchedule option, {
+    required bool on,
+  }) async {
+    // Still loading.
+    if (current == null) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final schedule = current.withOption(option, on: on);
+    if (schedule == null) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Keep at least one schedule on. To stop messages, turn off '
+            'notifications.',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() => _picked = schedule);
+    try {
+      await ref.read(appRefresherProvider.notifier).setSchedule(schedule);
+    } on Object {
+      // Not saved, so show the stored choice again.
+      if (mounted) setState(() => _picked = null);
+      rethrow;
+    }
+  }
 }
 
-/// One schedule. The selected one also has an outline and a bolder title, so it
+/// One schedule. A selected one also has an outline and a bolder title, so it
 /// stands out without relying on color.
 class _ScheduleOption extends StatelessWidget {
-  const _ScheduleOption(this.schedule, {required this.selected});
+  const _ScheduleOption({
+    required this.title,
+    required this.times,
+    required this.selected,
+    required this.onChanged,
+  });
 
-  final NotificationSchedule schedule;
+  final String title;
+  final Widget times;
   final bool selected;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     // Merges its texts, so screen readers announce one option with its times.
-    return RadioListTile(
-      value: schedule,
+    return CheckboxListTile(
+      value: selected,
+      onChanged: (on) => onChanged(on ?? false),
+      controlAffinity: .leading,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       tileColor: selected ? colors.secondaryContainer : null,
       shape: RoundedRectangleBorder(
@@ -113,38 +189,12 @@ class _ScheduleOption extends StatelessWidget {
         ),
       ),
       title: Text(
-        _title(schedule),
+        title,
         style: selected ? const TextStyle(fontWeight: .w700) : null,
       ),
-      subtitle: _times(context),
+      subtitle: times,
     );
   }
-
-  Widget _times(BuildContext context) {
-    String format(TimeOfDaySlot time) =>
-        TimeOfDay(hour: time.hour, minute: time.minute).format(context);
-    return switch (schedule) {
-      .angelTimes => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final time in schedule.times) _TimeChip(format(time)),
-          ],
-        ),
-      ),
-      .hourly => Text(
-        'On the hour, ${format(schedule.times.first)} to '
-        '${format(schedule.times.last)}',
-      ),
-    };
-  }
-
-  static String _title(NotificationSchedule schedule) => switch (schedule) {
-    .angelTimes => 'Angel times',
-    .hourly => 'Every hour',
-  };
 }
 
 class _TimeChip extends StatelessWidget {
