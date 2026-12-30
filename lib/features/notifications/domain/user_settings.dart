@@ -1,15 +1,18 @@
 import 'notification_schedule.dart';
+import 'theme_choice.dart';
 
 /// The user's choices, and when messages were last synced.
 class UserSettings {
   const UserSettings({
     required this.schedule,
+    required this.theme,
     required this.lastSyncedAt,
     required this.permissionRequested,
     required this.promptDismissed,
   });
 
   final NotificationSchedule schedule;
+  final ThemeChoice theme;
   final DateTime? lastSyncedAt;
 
   /// Whether the system permission prompt has been shown.

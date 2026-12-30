@@ -2,8 +2,9 @@
 
 Inspirational messages for Android and iOS, sent as notifications at angel times
 (11:11, 12:12 and so on), every hour, or both. Users choose either schedule or
-both in Settings. Messages are stored on the device, so the app works offline.
-The share button sends a message's text through any app on the phone.
+both in Settings, where they can also pick a light or dark theme or follow the
+device. Messages are stored on the device, so the app works offline. The share
+button sends a message's text through any app on the phone.
 
 ## Development
 

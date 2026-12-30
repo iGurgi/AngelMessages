@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/time/clock.dart';
 import '../../messages/application/message_providers.dart';
 import '../domain/notification_schedule.dart';
+import '../domain/theme_choice.dart';
 import 'notification_providers.dart';
 
 part 'app_refresher.g.dart';
@@ -63,6 +64,13 @@ class AppRefresher extends _$AppRefresher {
   Future<void> setSchedule(NotificationSchedule schedule) async {
     await ref.read(settingsRepositoryProvider).setSchedule(schedule);
     if (ref.mounted) await refresh();
+  }
+
+  /// Leaves the notification queue alone, because it does not depend on the
+  /// theme.
+  Future<void> setTheme(ThemeChoice theme) async {
+    await ref.read(settingsRepositoryProvider).setTheme(theme);
+    if (ref.mounted) ref.invalidate(settingsProvider);
   }
 
   /// Shows the system permission prompt and returns whether it was granted.

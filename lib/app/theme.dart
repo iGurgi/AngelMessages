@@ -66,6 +66,12 @@ ThemeData buildTheme(Brightness brightness) {
         statusBarColor: Colors.transparent,
         statusBarBrightness: brightness,
         statusBarIconBrightness: dark ? .light : .dark,
+        // Android otherwise styles its navigation bar for the device theme,
+        // which may differ from the app's. Newer versions ignore the color and
+        // show the app behind the bar.
+        systemNavigationBarColor: colors.surface,
+        systemNavigationBarIconBrightness: dark ? .light : .dark,
+        systemNavigationBarContrastEnforced: false,
       ),
     ),
     cardTheme: CardThemeData(

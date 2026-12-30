@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:sqlite3/common.dart';
 
 import '../../features/notifications/domain/notification_schedule.dart';
+import '../../features/notifications/domain/theme_choice.dart';
 
 part 'app_database.g.dart';
 
@@ -49,6 +50,10 @@ class AppSettings extends Table {
   BoolColumn get promptDismissed =>
       boolean().withDefault(const Constant(false))();
 
+  /// Added in schema version 2.
+  TextColumn get theme =>
+      textEnum<ThemeChoice>().withDefault(Constant(ThemeChoice.system.name))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -71,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,8 +84,21 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await into(appSettings).insert(const AppSettingsCompanion());
     },
+    onUpgrade: (m, from, _) async {
+      if (from < 2) await _addTheme(m);
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// The app and the background task may both find version 1 and upgrade at the
+  /// same time. The write lock makes the second one wait, and it then finds the
+  /// column already there.
+  Future<void> _addTheme(Migrator m) => writeTransaction(() async {
+    final columns = await customSelect(
+      "SELECT 1 FROM pragma_table_info('app_settings') WHERE name = 'theme'",
+    ).get();
+    if (columns.isEmpty) await m.addColumn(appSettings, appSettings.theme);
+  });
 
   /// Runs [action] in a transaction that holds the write lock from the start,
   /// so nothing it reads can be changed by the background task before it

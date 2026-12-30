@@ -146,7 +146,9 @@ void main() {
     expect(second.right, lessThan(320));
   });
 
-  testWidgets('screen readers get each schedule as one option', (tester) async {
+  testWidgets('screen readers get each schedule and theme as one option', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     await show(tester);
     final options = <SemanticsNode>[];
@@ -167,12 +169,43 @@ void main() {
       'Angel times\n11:11 AM\n12:12 PM\n1:11 PM\n2:22 PM\n3:33 PM\n4:44 PM\n'
           '5:55 PM\n10:22 PM',
       'Every hour\nOn the hour, 8:00 AM to 10:00 PM',
+      'Same as device',
+      'Light',
+      'Dark',
     ]);
     expect(
       options.map((node) => node.getSemanticsData().flagsCollection.isChecked),
-      [CheckedState.isTrue, CheckedState.isFalse],
+      [
+        CheckedState.isTrue,
+        CheckedState.isFalse,
+        CheckedState.isTrue,
+        CheckedState.isFalse,
+        CheckedState.isFalse,
+      ],
+    );
+    // Announced as radio buttons, of which one can be selected.
+    expect(
+      options.map(
+        (node) =>
+            node.getSemanticsData().flagsCollection.isInMutuallyExclusiveGroup,
+      ),
+      [false, false, true, true, true],
     );
     semantics.dispose();
+  });
+
+  testWidgets('the theme options fit a small phone with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await show(tester, textScale: 3);
+    for (final title in ['Same as device', 'Light', 'Dark']) {
+      await tester.scrollUntilVisible(find.text(title), 100);
+      expect(tester.getRect(find.text(title)).right, lessThan(320));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('every notification state is shown in a card', (tester) async {

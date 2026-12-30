@@ -1,12 +1,16 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/app_refresher.dart';
 import '../application/notification_providers.dart';
 import '../domain/notification_schedule.dart';
+import '../domain/theme_choice.dart';
 import 'enable_notifications.dart';
 
-/// The schedule choice and the notification status.
+/// The schedule choice, the notification status and the theme choice.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -23,6 +27,8 @@ class SettingsScreen extends StatelessWidget {
           _SectionCard(child: _SchedulePicker()),
           _Heading('Notifications'),
           _SectionCard(child: _StatusTiles()),
+          _Heading('Appearance'),
+          _SectionCard(child: _ThemePicker()),
         ],
       ),
     ),
@@ -155,6 +161,17 @@ class _SchedulePickerState extends ConsumerState<_SchedulePicker> {
   }
 }
 
+/// The outline of a selected option. It always takes up space, so selecting an
+/// option does not move its text.
+ShapeBorder _optionShape(ColorScheme colors, {required bool selected}) =>
+    RoundedRectangleBorder(
+      borderRadius: .circular(14),
+      side: BorderSide(
+        color: selected ? colors.primary : Colors.transparent,
+        width: 2,
+      ),
+    );
+
 /// One schedule. A selected one also has an outline and a bolder title, so it
 /// stands out without relying on color.
 class _ScheduleOption extends StatelessWidget {
@@ -180,14 +197,7 @@ class _ScheduleOption extends StatelessWidget {
       controlAffinity: .leading,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       tileColor: selected ? colors.secondaryContainer : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: .circular(14),
-        // Always takes up space, so selecting an option does not move its text.
-        side: BorderSide(
-          color: selected ? colors.primary : Colors.transparent,
-          width: 2,
-        ),
-      ),
+      shape: _optionShape(colors, selected: selected),
       title: Text(
         title,
         style: selected ? const TextStyle(fontWeight: .w700) : null,
@@ -220,6 +230,74 @@ class _TimeChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _ThemePicker extends ConsumerWidget {
+  const _ThemePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = ref.watch(settingsProvider).value?.theme;
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: RadioGroup<ThemeChoice>(
+        groupValue: selected,
+        onChanged: (choice) {
+          if (choice != null) unawaited(_select(context, ref, choice));
+        },
+        child: Column(
+          spacing: 8,
+          children: [
+            for (final (choice, title) in const [
+              (ThemeChoice.system, 'Same as device'),
+              (ThemeChoice.light, 'Light'),
+              (ThemeChoice.dark, 'Dark'),
+            ])
+              RadioListTile<ThemeChoice>(
+                value: choice,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                tileColor: choice == selected
+                    ? colors.secondaryContainer
+                    : null,
+                shape: _optionShape(colors, selected: choice == selected),
+                title: Text(
+                  title,
+                  style: choice == selected
+                      ? const TextStyle(fontWeight: .w700)
+                      : null,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _select(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeChoice choice,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    try {
+      await ref.read(appRefresherProvider.notifier).setTheme(choice);
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Could not save the theme',
+        name: 'theme',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!context.mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Your choice could not be saved. Please try again.'),
+        ),
+      );
+    }
   }
 }
 
