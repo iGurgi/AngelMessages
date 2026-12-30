@@ -39,8 +39,9 @@ testers:
 
 1. Update `ios/TestFlight/WhatToTest.en-US.txt` for what changed since `release`
    (`git log origin/release..origin/main`), and merge it to `main`.
-2. Once Flutter CI has passed on the latest commit of `main`, move `release` up
-   to it:
+2. Once the newest Flutter CI run on `main` has passed, move `release` up to
+   `main`. Changes to only `.md` files, `docs/` or `ios/TestFlight/` don't start
+   a run, so the newest run may be for an earlier commit:
 
 ```sh
 git fetch origin && git push origin origin/main:release
