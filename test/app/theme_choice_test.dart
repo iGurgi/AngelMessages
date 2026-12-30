@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:angel_messages/app/app.dart';
 import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/app/startup_theme.dart';
+import 'package:angel_messages/app/theme.dart';
 import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
@@ -105,6 +106,31 @@ void main() {
     await stop(tester, app);
   });
 
+  testWidgets('a theme that cannot be saved says so', (tester) async {
+    const message = 'Your choice could not be saved. Please try again.';
+    setDevice(tester, .light);
+    final app = await start(tester);
+    app.container.read(routerProvider).go(settingsLocation);
+    await tester.pumpAndSettle();
+    await app.db.customStatement(
+      'CREATE TRIGGER fail BEFORE UPDATE OF theme ON app_settings '
+      "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+    );
+    await pick(tester, 'Dark');
+    expect(find.text(message), findsOneWidget);
+    expect(shown(tester), Brightness.light);
+
+    // Trying again works.
+    await app.db.customStatement('DROP TRIGGER fail');
+    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+        .hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await pick(tester, 'Dark');
+    expect(find.text(message), findsNothing);
+    expect(shown(tester), Brightness.dark);
+    await stop(tester, app);
+  });
+
   testWidgets('only "Same as device" follows the device', (tester) async {
     for (final (choice, onDark, onLight) in [
       (ThemeChoice.system, Brightness.dark, Brightness.light),
@@ -166,6 +192,14 @@ void main() {
             isNot(icons),
           );
           expect(style.systemNavigationBarContrastEnforced, isFalse);
+          // The bar continues what the screen shows above it.
+          final theme = buildTheme(shown(tester));
+          expect(
+            style.systemNavigationBarColor,
+            location == settingsLocation
+                ? theme.colorScheme.surface
+                : theme.extension<SkyColors>()!.bottom,
+          );
         }
       }
       await stop(tester, app);

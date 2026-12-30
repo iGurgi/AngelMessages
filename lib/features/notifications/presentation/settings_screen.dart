@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -242,8 +245,7 @@ class _ThemePicker extends ConsumerWidget {
       child: RadioGroup<ThemeChoice>(
         groupValue: selected,
         onChanged: (choice) {
-          if (choice == null) return;
-          ref.read(appRefresherProvider.notifier).setTheme(choice);
+          if (choice != null) unawaited(_select(context, ref, choice));
         },
         child: Column(
           spacing: 8,
@@ -271,6 +273,31 @@ class _ThemePicker extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _select(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeChoice choice,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    try {
+      await ref.read(appRefresherProvider.notifier).setTheme(choice);
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Could not save the theme',
+        name: 'theme',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!context.mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Your choice could not be saved. Please try again.'),
+        ),
+      );
+    }
   }
 }
 

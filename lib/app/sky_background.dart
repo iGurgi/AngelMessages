@@ -1,21 +1,28 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
 /// Paints the sky from the theme behind [child]: stars at night, a plain
-/// gradient at dawn.
+/// gradient at dawn. Android's navigation bar continues the bottom of the sky.
 class SkyBackground extends StatelessWidget {
   const SkyBackground({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _SkyPainter(Theme.of(context).extension<SkyColors>()!),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sky = theme.extension<SkyColors>()!;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: theme.appBarTheme.systemOverlayStyle!.copyWith(
+        systemNavigationBarColor: sky.bottom,
+      ),
+      child: CustomPaint(painter: _SkyPainter(sky), child: child),
+    );
+  }
 }
 
 class _SkyPainter extends CustomPainter {
