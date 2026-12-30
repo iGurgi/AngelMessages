@@ -9,6 +9,7 @@ import 'package:angel_messages/features/notifications/application/notification_p
 import 'package:angel_messages/features/notifications/domain/message_times.dart';
 import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
 import 'package:angel_messages/features/notifications/domain/user_settings.dart';
+import 'package:angel_messages/features/notifications/presentation/customize_screen.dart';
 import 'package:angel_messages/features/notifications/presentation/settings_screen.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ void main() {
     FakeMessageApi? api,
     bool use24Hour = false,
     double textScale = 1,
+    Widget screen = const SettingsScreen(),
   }) async {
     final app = TestApp(gateway: gateway, api: api);
     addTearDown(app.close);
@@ -34,10 +36,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: app.container,
-        child: MaterialApp(
-          theme: buildTheme(Brightness.light),
-          home: const SettingsScreen(),
-        ),
+        child: MaterialApp(theme: buildTheme(Brightness.light), home: screen),
       ),
     );
     await tester.pumpAndSettle();
@@ -232,7 +231,7 @@ void main() {
     addTearDown(tester.view.reset);
     await show(tester, textScale: 3);
     for (final title in ['Same as device', 'Light', 'Dark']) {
-      await tester.scrollUntilVisible(find.text(title), 100, maxScrolls: 100);
+      await tester.scrollUntilVisible(find.text(title), 100);
       expect(tester.getRect(find.text(title)).right, lessThan(320));
       expect(tester.takeException(), isNull);
     }
@@ -285,8 +284,6 @@ void main() {
         );
       }
       if (!exact) {
-        await tester.ensureVisible(find.text(title));
-        await tester.pumpAndSettle();
         await tester.tap(find.text(title));
         expect(gateway.exactRequests, 1);
       }
@@ -301,15 +298,16 @@ void main() {
       end: (hour: 7, minute: 0),
     );
 
-    /// Shows Settings to a Plus owner with these choices.
+    /// Shows Customize, or another [screen], to a Plus owner with these choices.
     Future<TestApp> showOwned(
       WidgetTester tester, {
       List<TimeOfDaySlot> times = const [],
       NotificationSchedule schedule = .angelTimes,
       QuietHours? quietHours,
       double textScale = 1,
+      Widget screen = const CustomizeScreen(),
     }) async {
-      final app = await show(tester, textScale: textScale);
+      final app = await show(tester, textScale: textScale, screen: screen);
       await app.container.read(messageRepositoryProvider).saveMessages([
         testMessage('a'),
       ]);
@@ -366,7 +364,7 @@ void main() {
     }
 
     testWidgets('are locked without Plus', (tester) async {
-      await show(tester);
+      await show(tester, screen: const CustomizeScreen());
       for (final text in [
         'Add times such as 3:33 or 4:44. Included with Plus.',
         'No messages while you sleep. Included with Plus.',
@@ -399,12 +397,22 @@ void main() {
     testWidgets('both free schedules can be off with a custom time', (
       tester,
     ) async {
-      final app = await showOwned(tester, times: [early]);
+      final app = await showOwned(
+        tester,
+        times: [early],
+        screen: const SettingsScreen(),
+      );
       await tester.tap(find.text('Angel times'));
       await tester.pumpAndSettle();
       expectSelected(tester, angelTimes: false, hourly: false);
       expect(await stored(app), 'none');
+      await stop(tester, app);
+    });
 
+    testWidgets('the last time stays if both schedules are off', (
+      tester,
+    ) async {
+      final app = await showOwned(tester, times: [early], schedule: .none);
       await tap(tester, find.byTooltip('Remove 3:33 AM'));
       expect(
         find.textContaining('That would leave no times for messages'),
@@ -417,8 +425,12 @@ void main() {
     testWidgets('the last schedule stays on if all else is quiet', (
       tester,
     ) async {
-      final app = await showOwned(tester, times: [early], quietHours: night);
-      expect(find.text('Not used during quiet hours'), findsOneWidget);
+      final app = await showOwned(
+        tester,
+        times: [early],
+        quietHours: night,
+        screen: const SettingsScreen(),
+      );
       await tester.tap(find.text('Angel times'));
       await tester.pumpAndSettle();
       expect(
@@ -489,6 +501,30 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('3:33 AM'), findsOneWidget);
+      await stop(tester, app);
+    });
+
+    testWidgets('a time in quiet hours is marked', (tester) async {
+      final app = await showOwned(tester, times: [early], quietHours: night);
+      expect(find.text('Not used during quiet hours'), findsOneWidget);
+      await stop(tester, app);
+    });
+
+    testWidgets('Settings points out that no messages are planned', (
+      tester,
+    ) async {
+      final app = await showOwned(tester, screen: const SettingsScreen());
+      final row = find.text('Your own times and quiet hours');
+      await tester.scrollUntilVisible(row, 100);
+      // Can't be saved this way, but a refund can lead to it.
+      await app.db.customStatement("UPDATE app_settings SET schedule = 'none'");
+      app.container.invalidate(settingsProvider);
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+      expect(
+        find.text('No messages are planned. Tap to change that.'),
+        findsOneWidget,
+      );
       await stop(tester, app);
     });
 
@@ -565,7 +601,7 @@ void main() {
       await app.container.read(messageRepositoryProvider).saveMessages([
         testMessage('a'),
       ]);
-      await tester.scrollUntilVisible(find.text(title), 100, maxScrolls: 100);
+      await tester.scrollUntilVisible(find.text(title), 100);
       await tester.ensureVisible(find.text(title));
       await tester.pumpAndSettle();
       return app;
@@ -742,7 +778,7 @@ void main() {
       ScaffoldMessenger.of(tester.element(find.byType(ListView)))
           .hideCurrentSnackBar();
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text(title), 100, maxScrolls: 100);
+      await tester.scrollUntilVisible(find.text(title), 100);
       final status = find.textContaining('Last downloaded');
       expect(tester.getRect(status).right, lessThan(320));
       expect(tester.takeException(), isNull);

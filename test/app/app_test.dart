@@ -169,17 +169,22 @@ void main() {
   ) async {
     final app = await start(tester);
     await goTo(tester, app, settingsLocation);
+    await tester.scrollUntilVisible(find.text('Customize'), 100);
+    await tester.ensureVisible(find.text('Customize'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customize'));
+    await tester.pumpAndSettle();
     for (final title in ['Your own times', 'Quiet hours']) {
-      await tester.scrollUntilVisible(find.text(title), 100);
-      await tester.ensureVisible(find.text(title));
-      await tester.pumpAndSettle();
       await tester.tap(find.text(title));
       await tester.pumpAndSettle();
       expect(find.text('Buy for €4.99'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Customize'), findsOneWidget);
     }
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
     await stop(tester, app);
   });
 
@@ -311,6 +316,7 @@ void main() {
       locationForMessage('a'),
       favoritesLocation,
       settingsLocation,
+      customizeLocation,
       plusLocation,
     ]) {
       await goTo(tester, app, location);

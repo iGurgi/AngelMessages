@@ -5,6 +5,7 @@ import '../features/messages/application/message_providers.dart';
 import '../features/messages/presentation/favorites_screen.dart';
 import '../features/messages/presentation/message_screen.dart';
 import '../features/messages/presentation/today_screen.dart';
+import '../features/notifications/presentation/customize_screen.dart';
 import '../features/notifications/presentation/settings_screen.dart';
 import '../features/plus/presentation/plus_screen.dart';
 
@@ -13,6 +14,7 @@ part 'router.g.dart';
 const todayLocation = '/';
 const favoritesLocation = '/favorites';
 const settingsLocation = '/settings';
+const customizeLocation = '/settings/customize';
 const plusLocation = '/plus';
 
 /// The location for a tapped notification. Those without a message open Today.
@@ -59,7 +61,16 @@ GoRouter router(Ref ref) {
               ),
             ],
           ),
-          GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(
+            path: 'settings',
+            builder: (_, _) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'customize',
+                builder: (_, _) => const CustomizeScreen(),
+              ),
+            ],
+          ),
           GoRoute(path: 'plus', builder: (_, _) => const PlusScreen()),
         ],
       ),
