@@ -172,6 +172,100 @@ void main() {
     expect(await messages.open('missing'), isNull);
   });
 
+  group('favorites', () {
+    Future<List<String>> favorites() async => [
+      for (final f in await messages.watchFavorites().first) f.message.id,
+    ];
+    final time = DateTime.utc(2026, 5);
+
+    setUp(
+      () => messages.saveMessages([
+        for (final id in ['a', 'b', 'c']) testMessage(id),
+      ]),
+    );
+
+    test('are listed newest first', () async {
+      expect(await favorites(), isEmpty);
+      await messages.saveFavorite('b', time);
+      await messages.saveFavorite('a', time.add(const Duration(seconds: 1)));
+      await messages.saveFavorite('c', time.subtract(const Duration(days: 1)));
+      expect(await favorites(), ['a', 'b', 'c']);
+      await messages.removeFavorite('b');
+      expect(await favorites(), ['a', 'c']);
+    });
+
+    test('keep their time when saved again', () async {
+      await messages.saveFavorite('a', time);
+      await messages.saveFavorite('a', time.add(const Duration(days: 1)));
+      final favorite = (await messages.watchFavorites().first).single;
+      expect(favorite.savedAt.isAtSameMomentAs(time), isTrue);
+    });
+
+    test('are reported after every change', () async {
+      final seen = <List<String>>[];
+      final subscription = messages.watchFavorites().listen(
+        (favorites) => seen.add([for (final f in favorites) f.message.title]),
+      );
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+      await messages.saveFavorite('a', time);
+      await pumpEventQueue();
+      await messages.saveMessages([testMessage('a', title: 'New title')]);
+      await pumpEventQueue();
+      await messages.removeFavorite('a');
+      await pumpEventQueue();
+      expect(seen, [
+        isEmpty,
+        ['Title a'],
+        ['New title'],
+        isEmpty,
+      ]);
+    });
+
+    test('do not change what was shown', () async {
+      await messages.open('a');
+      await app.db
+          .into(app.db.plannedSlots)
+          .insert(
+            PlannedSlotsCompanion.insert(
+              notifyAt: app.now.add(const Duration(hours: 1)),
+              messageId: const Value('b'),
+            ),
+          );
+      Future<Object> state() async => [
+        for (final row in await app.db.select(app.db.messages).get())
+          (row.id, row.shownCount, row.lastShownAt),
+        ...await app.db.select(app.db.plannedSlots).get(),
+      ];
+      final before = await state();
+      await messages.saveFavorite('b', app.now);
+      expect(await state(), before);
+      expect((await messages.currentMessage())!.id, 'a');
+      await messages.removeFavorite('b');
+      expect(await state(), before);
+    });
+
+    test('survive a restart', () async {
+      final dir = Directory.systemTemp.createTempSync('angel_messages');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      AppDatabase open() => AppDatabase(NativeDatabase(File('${dir.path}/db')));
+
+      final before = TestApp(database: open());
+      final repository = before.container.read(messageRepositoryProvider);
+      await repository.saveMessages([testMessage('a'), testMessage('b')]);
+      await repository.saveFavorite('a', time);
+      await repository.saveFavorite('b', time);
+      await repository.removeFavorite('b');
+      await before.close();
+
+      final after = TestApp(database: open());
+      addTearDown(after.close);
+      final reopened = after.container.read(messageRepositoryProvider);
+      final favorite = (await reopened.watchFavorites().first).single;
+      expect(favorite.message, testMessage('a'));
+    });
+  });
+
   test('shown status survives a restart', () async {
     final dir = Directory.systemTemp.createTempSync('angel_messages');
     addTearDown(() => dir.deleteSync(recursive: true));

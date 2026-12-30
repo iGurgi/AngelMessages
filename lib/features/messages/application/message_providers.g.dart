@@ -349,3 +349,82 @@ final class OpenedMessageFamily extends $Family
   @override
   String toString() => r'openedMessageProvider';
 }
+
+/// Reads a favorite to show it in full, without marking it as shown.
+
+@ProviderFor(favoriteMessage)
+final favoriteMessageProvider = FavoriteMessageFamily._();
+
+/// Reads a favorite to show it in full, without marking it as shown.
+
+final class FavoriteMessageProvider
+    extends
+        $FunctionalProvider<AsyncValue<Message?>, Message?, FutureOr<Message?>>
+    with $FutureModifier<Message?>, $FutureProvider<Message?> {
+  /// Reads a favorite to show it in full, without marking it as shown.
+  FavoriteMessageProvider._({
+    required FavoriteMessageFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'favoriteMessageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$favoriteMessageHash();
+
+  @override
+  String toString() {
+    return r'favoriteMessageProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Message?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Message?> create(Ref ref) {
+    final argument = this.argument as String;
+    return favoriteMessage(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FavoriteMessageProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$favoriteMessageHash() => r'18b4de0addb8b5d147ec538391e4462de5a39832';
+
+/// Reads a favorite to show it in full, without marking it as shown.
+
+final class FavoriteMessageFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Message?>, String> {
+  FavoriteMessageFamily._()
+    : super(
+        retry: null,
+        name: r'favoriteMessageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Reads a favorite to show it in full, without marking it as shown.
+
+  FavoriteMessageProvider call(String id) =>
+      FavoriteMessageProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'favoriteMessageProvider';
+}

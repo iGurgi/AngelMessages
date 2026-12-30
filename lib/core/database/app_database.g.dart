@@ -79,6 +79,17 @@ class $MessagesTable extends Messages
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<MessageTheme?>($MessagesTable.$converterthemen);
+  static const VerificationMeta _favoritedAtMeta = const VerificationMeta(
+    'favoritedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> favoritedAt = GeneratedColumn<DateTime>(
+    'favorited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -88,6 +99,7 @@ class $MessagesTable extends Messages
     shownCount,
     lastShownAt,
     theme,
+    favoritedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -145,6 +157,15 @@ class $MessagesTable extends Messages
         ),
       );
     }
+    if (data.containsKey('favorited_at')) {
+      context.handle(
+        _favoritedAtMeta,
+        favoritedAt.isAcceptableOrUnknown(
+          data['favorited_at']!,
+          _favoritedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -184,6 +205,10 @@ class $MessagesTable extends Messages
           data['${effectivePrefix}theme'],
         ),
       ),
+      favoritedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}favorited_at'],
+      ),
     );
   }
 
@@ -211,6 +236,10 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
 
   /// Added in schema version 3.
   final MessageTheme? theme;
+
+  /// When the user saved the message as a favorite, or null if it isn't one.
+  /// Added in schema version 4.
+  final DateTime? favoritedAt;
   const MessageRow({
     required this.id,
     required this.title,
@@ -219,6 +248,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     required this.shownCount,
     this.lastShownAt,
     this.theme,
+    this.favoritedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -236,6 +266,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
         $MessagesTable.$converterthemen.toSql(theme),
       );
     }
+    if (!nullToAbsent || favoritedAt != null) {
+      map['favorited_at'] = Variable<DateTime>(favoritedAt);
+    }
     return map;
   }
 
@@ -252,6 +285,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       theme: theme == null && nullToAbsent
           ? const Value.absent()
           : Value(theme),
+      favoritedAt: favoritedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favoritedAt),
     );
   }
 
@@ -270,6 +306,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       theme: $MessagesTable.$converterthemen.fromJson(
         serializer.fromJson<String?>(json['theme']),
       ),
+      favoritedAt: serializer.fromJson<DateTime?>(json['favoritedAt']),
     );
   }
   @override
@@ -285,6 +322,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       'theme': serializer.toJson<String?>(
         $MessagesTable.$converterthemen.toJson(theme),
       ),
+      'favoritedAt': serializer.toJson<DateTime?>(favoritedAt),
     };
   }
 
@@ -296,6 +334,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     int? shownCount,
     Value<DateTime?> lastShownAt = const Value.absent(),
     Value<MessageTheme?> theme = const Value.absent(),
+    Value<DateTime?> favoritedAt = const Value.absent(),
   }) => MessageRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -304,6 +343,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     shownCount: shownCount ?? this.shownCount,
     lastShownAt: lastShownAt.present ? lastShownAt.value : this.lastShownAt,
     theme: theme.present ? theme.value : this.theme,
+    favoritedAt: favoritedAt.present ? favoritedAt.value : this.favoritedAt,
   );
   MessageRow copyWithCompanion(MessagesCompanion data) {
     return MessageRow(
@@ -318,6 +358,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           ? data.lastShownAt.value
           : this.lastShownAt,
       theme: data.theme.present ? data.theme.value : this.theme,
+      favoritedAt: data.favoritedAt.present
+          ? data.favoritedAt.value
+          : this.favoritedAt,
     );
   }
 
@@ -330,14 +373,23 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('shownCount: $shownCount, ')
           ..write('lastShownAt: $lastShownAt, ')
-          ..write('theme: $theme')
+          ..write('theme: $theme, ')
+          ..write('favoritedAt: $favoritedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, body, updatedAt, shownCount, lastShownAt, theme);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    body,
+    updatedAt,
+    shownCount,
+    lastShownAt,
+    theme,
+    favoritedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -348,7 +400,8 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           other.updatedAt == this.updatedAt &&
           other.shownCount == this.shownCount &&
           other.lastShownAt == this.lastShownAt &&
-          other.theme == this.theme);
+          other.theme == this.theme &&
+          other.favoritedAt == this.favoritedAt);
 }
 
 class MessagesCompanion extends UpdateCompanion<MessageRow> {
@@ -359,6 +412,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
   final Value<int> shownCount;
   final Value<DateTime?> lastShownAt;
   final Value<MessageTheme?> theme;
+  final Value<DateTime?> favoritedAt;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
@@ -368,6 +422,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     this.shownCount = const Value.absent(),
     this.lastShownAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.favoritedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MessagesCompanion.insert({
@@ -378,6 +433,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     this.shownCount = const Value.absent(),
     this.lastShownAt = const Value.absent(),
     this.theme = const Value.absent(),
+    this.favoritedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -391,6 +447,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Expression<int>? shownCount,
     Expression<DateTime>? lastShownAt,
     Expression<String>? theme,
+    Expression<DateTime>? favoritedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -401,6 +458,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       if (shownCount != null) 'shown_count': shownCount,
       if (lastShownAt != null) 'last_shown_at': lastShownAt,
       if (theme != null) 'theme': theme,
+      if (favoritedAt != null) 'favorited_at': favoritedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -413,6 +471,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Value<int>? shownCount,
     Value<DateTime?>? lastShownAt,
     Value<MessageTheme?>? theme,
+    Value<DateTime?>? favoritedAt,
     Value<int>? rowid,
   }) {
     return MessagesCompanion(
@@ -423,6 +482,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       shownCount: shownCount ?? this.shownCount,
       lastShownAt: lastShownAt ?? this.lastShownAt,
       theme: theme ?? this.theme,
+      favoritedAt: favoritedAt ?? this.favoritedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -453,6 +513,9 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
         $MessagesTable.$converterthemen.toSql(theme.value),
       );
     }
+    if (favoritedAt.present) {
+      map['favorited_at'] = Variable<DateTime>(favoritedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -469,6 +532,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
           ..write('shownCount: $shownCount, ')
           ..write('lastShownAt: $lastShownAt, ')
           ..write('theme: $theme, ')
+          ..write('favoritedAt: $favoritedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1163,6 +1227,7 @@ typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   Value<int> shownCount,
   Value<DateTime?> lastShownAt,
   Value<MessageTheme?> theme,
+  Value<DateTime?> favoritedAt,
   Value<int> rowid,
 });
 typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
@@ -1173,6 +1238,7 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
   Value<int> shownCount,
   Value<DateTime?> lastShownAt,
   Value<MessageTheme?> theme,
+  Value<DateTime?> favoritedAt,
   Value<int> rowid,
 });
 
@@ -1244,6 +1310,11 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<DateTime> get favoritedAt => $composableBuilder(
+    column: $table.favoritedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> plannedSlotsRefs(
     Expression<bool> Function($$PlannedSlotsTableFilterComposer f) f,
   ) {
@@ -1313,6 +1384,11 @@ class $$MessagesTableOrderingComposer
     column: $table.theme,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get favoritedAt => $composableBuilder(
+    column: $table.favoritedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MessagesTableAnnotationComposer
@@ -1348,6 +1424,11 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<MessageTheme?, String> get theme =>
       $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get favoritedAt => $composableBuilder(
+    column: $table.favoritedAt,
+    builder: (column) => column,
+  );
 
   Expression<T> plannedSlotsRefs<T extends Object>(
     Expression<T> Function($$PlannedSlotsTableAnnotationComposer a) f,
@@ -1410,6 +1491,7 @@ class $$MessagesTableTableManager
                 Value<int> shownCount = const Value.absent(),
                 Value<DateTime?> lastShownAt = const Value.absent(),
                 Value<MessageTheme?> theme = const Value.absent(),
+                Value<DateTime?> favoritedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
@@ -1419,6 +1501,7 @@ class $$MessagesTableTableManager
                 shownCount: shownCount,
                 lastShownAt: lastShownAt,
                 theme: theme,
+                favoritedAt: favoritedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1430,6 +1513,7 @@ class $$MessagesTableTableManager
                 Value<int> shownCount = const Value.absent(),
                 Value<DateTime?> lastShownAt = const Value.absent(),
                 Value<MessageTheme?> theme = const Value.absent(),
+                Value<DateTime?> favoritedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
@@ -1439,6 +1523,7 @@ class $$MessagesTableTableManager
                 shownCount: shownCount,
                 lastShownAt: lastShownAt,
                 theme: theme,
+                favoritedAt: favoritedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
+import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
 import 'package:angel_messages/features/notifications/domain/theme_choice.dart';
@@ -81,7 +82,7 @@ void main() {
       isTrue,
     );
     expect(contents(), before);
-    expect(raw.userVersion, 3);
+    expect(raw.userVersion, 4);
     final states = await app.container
         .read(messageRepositoryProvider)
         .shownStates();
@@ -116,7 +117,30 @@ PRAGMA user_version = 2;
     final messages = app.container.read(messageRepositoryProvider);
     expect((await messages.find('a'))!.theme, isNull);
     expect(contents(), before);
-    expect(raw.userVersion, 3);
+    expect(raw.userVersion, 4);
+  });
+
+  test('updating from version 3 keeps themes and has no favorites', () async {
+    raw.execute('''
+ALTER TABLE app_settings ADD COLUMN "theme" TEXT NOT NULL DEFAULT 'dark';
+ALTER TABLE messages ADD COLUMN "theme" TEXT NULL;
+UPDATE messages SET theme = 'sky' WHERE id = 'a';
+PRAGMA user_version = 3;
+''');
+    final before = contents();
+    final app = open();
+    final messages = app.container.read(messageRepositoryProvider);
+    expect(await messages.watchFavorites().first, isEmpty);
+    expect((await messages.find('a'))!.theme, MessageTheme.sky);
+    final settings = app.container.read(settingsRepositoryProvider);
+    expect((await settings.load()).theme, ThemeChoice.dark);
+    expect(contents(), before);
+    expect(raw.userVersion, 4);
+
+    await messages.saveFavorite('a', DateTime.utc(2026));
+    final favorites = await messages.watchFavorites().first;
+    expect(favorites.single.message.id, 'a');
+    expect(contents(), before);
   });
 
   test('the app and the background task can update together', () async {
@@ -136,7 +160,7 @@ PRAGMA user_version = 2;
       ThemeChoice.system,
     ]);
     expect(contents(), before);
-    expect(raw.userVersion, 3);
+    expect(raw.userVersion, 4);
   });
 
   test('an update that stopped before saving its version continues', () async {
@@ -144,6 +168,6 @@ PRAGMA user_version = 2;
     raw.userVersion = 1;
     final settings = open().container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.system);
-    expect(raw.userVersion, 3);
+    expect(raw.userVersion, 4);
   });
 }

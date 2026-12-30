@@ -98,6 +98,19 @@ void main() {
     expect(errors, isEmpty);
   });
 
+  test('keeps favorites and shows their new text', () async {
+    final savedAt = DateTime.utc(2026, 5);
+    await messages.saveFavorite('a', savedAt);
+    adapter.body = jsonEncode([
+      testMessage('a', title: 'Updated'),
+      testMessage('b'),
+    ]);
+    expect(await sync.sync(), updated(1));
+    final favorite = (await messages.watchFavorites().first).single;
+    expect(favorite.message, testMessage('a', title: 'Updated'));
+    expect(favorite.savedAt.isAtSameMomentAs(savedAt), isTrue);
+  });
+
   test('syncs again only after 24 hours', () async {
     expect(await sync.syncIfDue(), updated(0));
     app.now = app.now.add(const Duration(hours: 24));

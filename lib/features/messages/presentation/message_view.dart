@@ -12,11 +12,15 @@ class MessageView extends StatelessWidget {
     super.key,
     required this.message,
     required this.onRetry,
+    this.action,
     this.footer,
   });
 
   final AsyncValue<Message?> message;
   final VoidCallback onRetry;
+
+  /// A button below the text of a loaded message.
+  final Widget? action;
   final Widget? footer;
 
   @override
@@ -25,7 +29,7 @@ class MessageView extends StatelessWidget {
       AsyncValue(value: final message?) => _Entrance(
         // Refreshing the same message keeps the key, so it does not replay.
         key: ValueKey(message.id),
-        child: _MessageText(message),
+        child: Column(spacing: 16, children: [_MessageText(message), ?action]),
       ),
       AsyncValue(hasError: true) => _Notice(
         text: 'Your message could not be loaded.',
@@ -34,7 +38,7 @@ class MessageView extends StatelessWidget {
       AsyncValue(isLoading: true) => const CircularProgressIndicator.adaptive(),
       _ => _Notice(text: 'There are no messages yet.', onRetry: onRetry),
     };
-    final margin = _hasLargeText(context) ? 12.0 : 24.0;
+    final margin = hasLargeText(context) ? 12.0 : 24.0;
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -60,7 +64,7 @@ class MessageView extends StatelessWidget {
 }
 
 /// Large text needs the width, or words break in the middle.
-bool _hasLargeText(BuildContext context) =>
+bool hasLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.5;
 
 /// The softly glowing card behind the message, outlined in its theme's color.
@@ -88,7 +92,7 @@ class _MessageCard extends StatelessWidget {
       semanticContainer: false,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: _hasLargeText(context) ? 8 : 24,
+          horizontal: hasLargeText(context) ? 8 : 24,
           vertical: 40,
         ),
         child: SizedBox(

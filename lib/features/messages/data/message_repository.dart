@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/time/clock.dart';
+import '../domain/favorite.dart';
 import '../domain/message.dart';
 import '../domain/message_picker.dart';
 
@@ -166,6 +167,29 @@ class MessageRepository {
       return row.toMessage();
     });
   }
+
+  /// All favorites, newest first, again after every change to the messages.
+  Stream<List<Favorite>> watchFavorites() {
+    final query = _db.select(_db.messages)
+      ..where((m) => m.favoritedAt.isNotNull());
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          Favorite(message: row.toMessage(), savedAt: row.favoritedAt!),
+      ]..sort(Favorite.newestFirst),
+    );
+  }
+
+  /// Saves the message as a favorite. One that is already saved keeps its time.
+  Future<void> saveFavorite(String id, DateTime savedAt) =>
+      (_db.update(_db.messages)
+            ..where((m) => m.id.equals(id) & m.favoritedAt.isNull()))
+          .write(MessagesCompanion(favoritedAt: Value(savedAt)));
+
+  Future<void> removeFavorite(String id) =>
+      (_db.update(_db.messages)..where((m) => m.id.equals(id))).write(
+        const MessagesCompanion(favoritedAt: Value(null)),
+      );
 
   Future<List<ShownState>> shownStates() async {
     final rows = await _db.select(_db.messages).get();
