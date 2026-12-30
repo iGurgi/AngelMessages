@@ -1,7 +1,7 @@
 Please try these in this build:
 
-- Share a message with the new share button, for example to Messages or Mail.
-- In Settings, under Appearance, switch between Light, Dark and Same as device. Close and reopen the app to check that your choice is kept.
-- In Settings, turn on both Angel times and Every hour, and check that messages arrive for both.
-- Check that the notification icon matches the app icon.
-- If you already had the app installed, check that your earlier settings are still there after updating.
+- Tap the heart below a message to save it. Then tap the heart at the top left of the Today screen to open Favorites, and check that it's there.
+- In Favorites, open a message, remove one, and bring it back with Undo. Close and reopen the app to check that your favorites are kept.
+- Look at the new message cards. Most now show a theme, such as "Joy & gratitude", with its own icon and color. Check that they're easy to read in both light and dark mode.
+- In Settings, under Messages, tap "Check for new messages" and check that it tells you the result. If you don't see this option, it isn't turned on in this build, so please let us know.
+- If you already had the app installed, check that it opens normally after updating and that your earlier settings are still there.
