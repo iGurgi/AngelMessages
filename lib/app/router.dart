@@ -6,12 +6,14 @@ import '../features/messages/presentation/favorites_screen.dart';
 import '../features/messages/presentation/message_screen.dart';
 import '../features/messages/presentation/today_screen.dart';
 import '../features/notifications/presentation/settings_screen.dart';
+import '../features/plus/presentation/plus_screen.dart';
 
 part 'router.g.dart';
 
 const todayLocation = '/';
 const favoritesLocation = '/favorites';
 const settingsLocation = '/settings';
+const plusLocation = '/plus';
 
 /// The location for a tapped notification. Those without a message open Today.
 String locationForMessage(String? id) =>
@@ -58,6 +60,7 @@ GoRouter router(Ref ref) {
             ],
           ),
           GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: 'plus', builder: (_, _) => const PlusScreen()),
         ],
       ),
     ],

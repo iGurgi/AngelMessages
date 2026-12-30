@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/notifications/application/app_refresher.dart';
 import '../features/notifications/application/notification_providers.dart';
 import '../features/notifications/domain/theme_choice.dart';
+import '../features/plus/application/plus_purchases.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -30,8 +31,10 @@ class _AngelMessagesAppState extends ConsumerState<AngelMessagesApp> {
     _onAppOpened();
   }
 
-  void _onAppOpened() =>
-      unawaited(ref.read(appRefresherProvider.notifier).onAppOpened());
+  void _onAppOpened() {
+    unawaited(ref.read(appRefresherProvider.notifier).onAppOpened());
+    unawaited(ref.read(plusPurchasesProvider.notifier).check());
+  }
 
   @override
   void dispose() {

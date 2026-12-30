@@ -10,6 +10,7 @@ import 'app/router.dart';
 import 'app/startup_theme.dart';
 import 'features/background/application/background_refresh.dart';
 import 'features/notifications/application/notification_providers.dart';
+import 'features/plus/application/plus_purchases.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +18,8 @@ Future<void> main() async {
   final container = ProviderContainer();
 
   // No step may keep the app from opening.
+  // Starts listening for purchases, without waiting for the store.
+  await _guard('plus', () async => container.read(plusPurchasesProvider));
   await _guard('notifications', () => _connectNotifications(container));
   final theme = await loadStartupTheme(
     container.read(settingsRepositoryProvider),

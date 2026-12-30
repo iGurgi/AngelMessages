@@ -2,6 +2,7 @@ import 'package:angel_messages/app/app.dart';
 import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:angel_messages/features/plus/domain/store_purchase.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,6 +148,56 @@ void main() {
     await stop(tester, app);
   });
 
+  testWidgets('Settings opens Plus, and going back returns', (tester) async {
+    final app = await start(tester);
+    await goTo(tester, app, settingsLocation);
+    await tester.scrollUntilVisible(find.text('Angel Messages Plus'), 100);
+    await tester.ensureVisible(find.text('Angel Messages Plus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Angel Messages Plus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy for €4.99'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await stop(tester, app);
+  });
+
+  testWidgets('opening the app finds a purchase approved while it was closed', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final settings = app.container.read(settingsRepositoryProvider);
+    expect((await settings.load()).plusOwned, isFalse);
+    app.store.known = [const StorePurchase(.owned)];
+    tester.binding
+      ..handleAppLifecycleStateChanged(.inactive)
+      ..handleAppLifecycleStateChanged(.resumed);
+    await tester.pumpAndSettle();
+    expect((await settings.load()).plusOwned, isTrue);
+    expect(app.store.restores, 0);
+    await stop(tester, app);
+  });
+
+  testWidgets('without the store the rest of the app works', (tester) async {
+    final app = TestApp();
+    app.store.offline = true;
+    final messages = app.container.read(messageRepositoryProvider);
+    await messages.saveMessages([testMessage('a')]);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: app.container,
+        child: const AngelMessagesApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    addTearDown(app.close);
+    expect(find.text('Title a'), findsOneWidget);
+    expect(find.byTooltip('Share message'), findsOneWidget);
+    expect(app.gateway.pending, hasLength(60));
+    await stop(tester, app);
+  });
+
   testWidgets('explains notifications before asking', (tester) async {
     final gateway = FakeNotificationGateway(enabled: false, exact: false);
     final app = await start(tester, gateway: gateway);
@@ -208,6 +259,7 @@ void main() {
       locationForMessage('a'),
       favoritesLocation,
       settingsLocation,
+      plusLocation,
     ]) {
       await goTo(tester, app, location);
       expect(tester.takeException(), isNull);

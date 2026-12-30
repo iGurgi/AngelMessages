@@ -16,6 +16,9 @@ import 'package:angel_messages/features/notifications/application/notification_p
 import 'package:angel_messages/features/notifications/data/notification_gateway.dart';
 import 'package:angel_messages/features/notifications/domain/notification_status.dart';
 import 'package:angel_messages/features/notifications/domain/scheduled_notification.dart';
+import 'package:angel_messages/features/plus/application/plus_purchases.dart';
+import 'package:angel_messages/features/plus/data/store_gateway.dart';
+import 'package:angel_messages/features/plus/domain/store_purchase.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -128,6 +131,51 @@ class FakeMessageSharer implements MessageSharer {
   }
 }
 
+class FakeStoreGateway implements StoreGateway {
+  final _updates = StreamController<StorePurchase>.broadcast();
+
+  /// What the store lists when asked.
+  List<StorePurchase> known = [];
+  bool offline = false;
+
+  @override
+  bool listsPending = true;
+
+  /// How the store answers. Tests can replace these to fail or to answer later.
+  late Future<String> Function() onLoadPrice = () async => _online('€4.99');
+  late Future<void> Function() onBuy = () async => _online(null);
+  late Future<List<StorePurchase>> Function() onPurchases = () async =>
+      _online(known);
+  late Future<List<StorePurchase>> Function() onRestore = () async =>
+      _online(known);
+
+  int restores = 0;
+
+  T _online<T>(T value) =>
+      offline ? throw const StoreUnavailableException('offline') : value;
+
+  /// Reports a purchase the way a store does, outside of any call.
+  void report(StorePurchase purchase) => _updates.add(purchase);
+
+  @override
+  Stream<StorePurchase> get updates => _updates.stream;
+
+  @override
+  Future<String> loadPrice() => onLoadPrice();
+
+  @override
+  Future<void> buy() => onBuy();
+
+  @override
+  Future<List<StorePurchase>> purchases() => onPurchases();
+
+  @override
+  Future<List<StorePurchase>> restore() {
+    restores++;
+    return onRestore();
+  }
+}
+
 /// The app's providers with an in-memory database and a clock tests control.
 class TestApp {
   TestApp({
@@ -147,6 +195,7 @@ class TestApp {
   final FakeNotificationGateway gateway;
   final MessageApi? api;
   final sharer = FakeMessageSharer();
+  final store = FakeStoreGateway();
   DateTime now;
   late tz.Location location;
 
@@ -157,6 +206,7 @@ class TestApp {
       notificationGatewayProvider.overrideWithValue(gateway),
       messageApiProvider.overrideWithValue(api),
       messageSharerProvider.overrideWithValue(sharer),
+      storeGatewayProvider.overrideWithValue(store),
       messagePickerProvider.overrideWithValue(MessagePicker(Random(1))),
       clockProvider.overrideWithValue(() => now),
       locationResolverProvider.overrideWithValue(() async => location),

@@ -19,6 +19,7 @@ class SettingsRepository {
       lastSyncedAt: row.lastSyncedAt,
       permissionRequested: row.permissionRequested,
       promptDismissed: row.promptDismissed,
+      plusOwned: row.plusOwned,
     );
   }
 
@@ -36,6 +37,9 @@ class SettingsRepository {
 
   Future<void> dismissPrompt() =>
       _write(const AppSettingsCompanion(promptDismissed: Value(true)));
+
+  Future<void> setPlusOwned(bool owned) =>
+      _write(AppSettingsCompanion(plusOwned: Value(owned)));
 
   Future<void> _write(AppSettingsCompanion values) =>
       _db.update(_db.appSettings).write(values);

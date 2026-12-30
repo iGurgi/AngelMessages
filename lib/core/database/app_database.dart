@@ -62,6 +62,9 @@ class AppSettings extends Table {
   TextColumn get theme =>
       textEnum<ThemeChoice>().withDefault(Constant(ThemeChoice.system.name))();
 
+  /// Whether Angel Messages Plus was bought. Added in schema version 5.
+  BoolColumn get plusOwned => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -84,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +99,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await _addColumn(m, appSettings, appSettings.theme);
       if (from < 3) await _addColumn(m, messages, messages.theme);
       if (from < 4) await _addColumn(m, messages, messages.favoritedAt);
+      if (from < 5) await _addColumn(m, appSettings, appSettings.plusOwned);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
