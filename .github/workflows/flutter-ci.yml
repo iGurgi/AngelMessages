@@ -1,10 +1,21 @@
 name: Flutter CI
 
+# Skipped when a change touches only files that can't affect the app or its tests.
+# Keep both lists the same. If this ever becomes a required check, skip steps
+# instead: a required check that never runs blocks the pull request.
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'ios/TestFlight/**'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'ios/TestFlight/**'
 
 permissions:
   contents: read
