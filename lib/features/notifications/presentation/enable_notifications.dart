@@ -49,6 +49,8 @@ Future<bool> _confirm(
   final result = await showAdaptiveDialog<bool>(
     context: context,
     builder: (context) => AlertDialog.adaptive(
+      // Large text may not fit on a small screen.
+      scrollable: true,
       title: Text(title),
       content: Text(text),
       actions: [
