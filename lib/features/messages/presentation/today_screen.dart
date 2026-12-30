@@ -6,6 +6,7 @@ import '../../../app/sky_background.dart';
 import '../../notifications/presentation/notification_prompt.dart';
 import '../application/message_providers.dart';
 import 'message_view.dart';
+import 'share_message_button.dart';
 
 /// The home screen, with the current message.
 class TodayScreen extends ConsumerWidget {
@@ -15,8 +16,10 @@ class TodayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SkyBackground(
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('Angel Messages'),
+        // Shrinks large text to fit between the buttons on a small phone.
+        title: const FittedBox(fit: .scaleDown, child: Text('Angel Messages')),
         actions: [
+          ShareMessageButton(message: ref.watch(currentMessageProvider)),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Settings',

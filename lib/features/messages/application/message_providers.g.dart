@@ -191,6 +191,47 @@ final class MessageSyncServiceProvider
 String _$messageSyncServiceHash() =>
     r'b18c10f27010ad709ac923804fee931d09567774';
 
+@ProviderFor(messageSharer)
+final messageSharerProvider = MessageSharerProvider._();
+
+final class MessageSharerProvider
+    extends $FunctionalProvider<MessageSharer, MessageSharer, MessageSharer>
+    with $Provider<MessageSharer> {
+  MessageSharerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messageSharerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messageSharerHash();
+
+  @$internal
+  @override
+  $ProviderElement<MessageSharer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MessageSharer create(Ref ref) {
+    return messageSharer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MessageSharer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MessageSharer>(value),
+    );
+  }
+}
+
+String _$messageSharerHash() => r'8509e169b988fdddae43251d83797105df03a00f';
+
 /// The message on the Today screen.
 
 @ProviderFor(currentMessage)

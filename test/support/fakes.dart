@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/core/database/database_provider.dart';
@@ -6,6 +7,7 @@ import 'package:angel_messages/core/time/clock.dart';
 import 'package:angel_messages/core/time/device_location.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_api.dart';
+import 'package:angel_messages/features/messages/data/message_sharer.dart';
 import 'package:angel_messages/features/messages/domain/message.dart';
 import 'package:angel_messages/features/messages/domain/message_picker.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
@@ -111,6 +113,18 @@ class FakeMessageApi implements MessageApi {
   }
 }
 
+class FakeMessageSharer implements MessageSharer {
+  final List<({Message message, Rect? origin})> shared = [];
+
+  bool fails = false;
+
+  @override
+  Future<void> share(Message message, {Rect? origin}) async {
+    shared.add((message: message, origin: origin));
+    if (fails) throw Exception('No share sheet');
+  }
+}
+
 /// The app's providers with an in-memory database and a clock tests control.
 class TestApp {
   TestApp({
@@ -129,6 +143,7 @@ class TestApp {
   final AppDatabase db;
   final FakeNotificationGateway gateway;
   final MessageApi? api;
+  final sharer = FakeMessageSharer();
   DateTime now;
   late tz.Location location;
 
@@ -138,6 +153,7 @@ class TestApp {
       appDatabaseProvider.overrideWithValue(db),
       notificationGatewayProvider.overrideWithValue(gateway),
       messageApiProvider.overrideWithValue(api),
+      messageSharerProvider.overrideWithValue(sharer),
       messagePickerProvider.overrideWithValue(MessagePicker(Random(1))),
       clockProvider.overrideWithValue(() => now),
       locationResolverProvider.overrideWithValue(() async => location),
