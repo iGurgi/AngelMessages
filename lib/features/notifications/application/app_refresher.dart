@@ -15,6 +15,8 @@ part 'app_refresher.g.dart';
 /// open.
 @Riverpod(keepAlive: true)
 class AppRefresher extends _$AppRefresher {
+  static const _retryDelay = Duration(minutes: 1);
+
   Timer? _nextSlotTimer;
 
   @override
@@ -51,14 +53,31 @@ class AppRefresher extends _$AppRefresher {
       ..invalidate(notificationStatusProvider)
       ..invalidate(settingsProvider);
 
-    final next = await planner.nextSlot();
+    final DateTime? next;
+    try {
+      next = await planner.nextSlot();
+    } on Exception catch (error, stackTrace) {
+      developer.log(
+        'Could not read the next planned time',
+        name: 'notifications',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      // Without a timer, Today would not change until the app is next opened.
+      if (ref.mounted) _refreshAfter(_retryDelay);
+      return;
+    }
     if (next == null || !ref.mounted) return;
     final wait = next.difference(ref.read(clockProvider)());
-    _nextSlotTimer?.cancel();
-    _nextSlotTimer = Timer(
+    _refreshAfter(
       (wait.isNegative ? Duration.zero : wait) + const Duration(seconds: 1),
-      () => unawaited(refresh()),
     );
+  }
+
+  void _refreshAfter(Duration delay) {
+    _nextSlotTimer?.cancel();
+    _nextSlotTimer = Timer(delay, () => unawaited(refresh()));
   }
 
   Future<void> setSchedule(NotificationSchedule schedule) async {
