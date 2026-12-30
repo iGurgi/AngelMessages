@@ -28,8 +28,29 @@ class MessageRepository {
   /// works without internet.
   Future<void> seedIfEmpty() async {
     if (await _db.messages.count().getSingle() > 0) return;
-    final seed = await _assets.loadString(seedAsset);
-    await saveMessages(parseMessages(jsonDecode(seed)));
+    await saveMessages(await _loadSeed());
+  }
+
+  Future<List<Message>> _loadSeed() async =>
+      parseMessages(jsonDecode(await _assets.loadString(seedAsset)));
+
+  /// Gives bundled messages their theme if they were stored by a version of the
+  /// app without themes.
+  Future<void> _addMissingThemes() async {
+    final missing =
+        await (_db.select(_db.messages)
+              ..where((m) => m.id.like('starter-%') & m.theme.isNull())
+              ..limit(1))
+            .get();
+    if (missing.isEmpty) return;
+    final seed = await _loadSeed();
+    await _db.writeTransaction(() async {
+      for (final message in seed) {
+        await (_db.update(_db.messages)
+              ..where((m) => m.id.equals(message.id) & m.theme.isNull()))
+            .write(MessagesCompanion(theme: Value(message.theme)));
+      }
+    });
   }
 
   /// Adds new messages and updates existing ones, leaving shown counts alone.
@@ -48,6 +69,8 @@ class MessageRepository {
           title: Value(message.title),
           body: Value(message.body),
           updatedAt: Value(message.updatedAt),
+          // A correction without a theme keeps the stored one.
+          theme: Value.absentIfNull(message.theme),
         );
         await _db
             .into(_db.messages)
@@ -105,6 +128,7 @@ class MessageRepository {
   /// yet, so this picks a message and marks it as shown.
   Future<Message?> currentMessage() async {
     await seedIfEmpty();
+    await _addMissingThemes();
     await recordPastSlots();
     return _db.writeTransaction(() async {
       final latest =
@@ -127,6 +151,7 @@ class MessageRepository {
   /// Returns the message and marks it as shown, unless it already was in this
   /// cycle. Returns null if there is no such message.
   Future<Message?> open(String id) async {
+    await _addMissingThemes();
     await recordPastSlots();
     return _db.writeTransaction(() async {
       final row = await _findRow(id);
@@ -169,6 +194,11 @@ class MessageRepository {
 }
 
 extension on MessageRow {
-  Message toMessage() =>
-      Message(id: id, title: title, body: body, updatedAt: updatedAt.toUtc());
+  Message toMessage() => Message(
+    id: id,
+    title: title,
+    body: body,
+    updatedAt: updatedAt.toUtc(),
+    theme: theme,
+  );
 }

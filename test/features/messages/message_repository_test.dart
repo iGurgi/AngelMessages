@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_repository.dart';
+import 'package:angel_messages/features/messages/domain/message.dart';
+import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,53 @@ void main() {
     await messages.saveMessages([testMessage('a', title: 'New title')]);
     expect((await messages.find('a'))!.title, 'New title');
     expect(await counts(), {'a': 1});
+  });
+
+  test('every bundled message has a theme', () async {
+    await messages.seedIfEmpty();
+    for (final state in await messages.shownStates()) {
+      expect((await messages.find(state.id))!.theme, isNotNull);
+    }
+  });
+
+  test('a correction without a theme keeps the stored one', () async {
+    await messages.saveMessages([testMessage('a', theme: MessageTheme.sky)]);
+    await messages.saveMessages([testMessage('a', title: 'New title')]);
+    expect((await messages.find('a'))!.title, 'New title');
+    expect((await messages.find('a'))!.theme, MessageTheme.sky);
+    await messages.saveMessages([testMessage('a', theme: MessageTheme.joy)]);
+    expect((await messages.find('a'))!.theme, MessageTheme.joy);
+  });
+
+  test('starters stored before themes existed get one when read', () async {
+    for (final read in [
+      () => messages.open('starter-02'),
+      () async {
+        await messages.currentMessage();
+        return messages.find('starter-02');
+      },
+    ]) {
+      await app.db.delete(app.db.messages).go();
+      await messages.saveMessages([
+        testMessage('starter-02', title: 'Corrected'),
+        testMessage('starter-03', theme: MessageTheme.joy),
+      ]);
+      final message = (await read())!;
+      expect(message.theme, MessageTheme.sky);
+      expect(message.title, 'Corrected');
+      expect((await messages.find('starter-03'))!.theme, MessageTheme.joy);
+      expect(await counts(), hasLength(2));
+    }
+  });
+
+  test('an unknown or missing theme does not reject a message', () {
+    final json = testMessage('a', theme: MessageTheme.sky).toJson();
+    Message parse(Map<String, dynamic> changes) => parseMessages([
+      {...json, ...changes},
+    ]).single;
+    expect(parse({}).theme, MessageTheme.sky);
+    expect(parse({'theme': 'future'}).theme, isNull);
+    expect(parseMessages([json..remove('theme')]).single.theme, isNull);
   });
 
   test('saving returns how many messages were new', () async {

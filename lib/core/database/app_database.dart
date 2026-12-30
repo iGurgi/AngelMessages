@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:sqlite3/common.dart';
 
+import '../../features/messages/domain/message_theme.dart';
 import '../../features/notifications/domain/notification_schedule.dart';
 import '../../features/notifications/domain/theme_choice.dart';
 
@@ -20,6 +21,9 @@ class Messages extends Table {
   /// count are the ones still waiting to be shown in the current cycle.
   IntColumn get shownCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastShownAt => dateTime().nullable()();
+
+  /// Added in schema version 3.
+  TextColumn get theme => textEnum<MessageTheme>().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -76,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,19 +89,25 @@ class AppDatabase extends _$AppDatabase {
       await into(appSettings).insert(const AppSettingsCompanion());
     },
     onUpgrade: (m, from, _) async {
-      if (from < 2) await _addTheme(m);
+      if (from < 2) await _addColumn(m, appSettings, appSettings.theme);
+      if (from < 3) await _addColumn(m, messages, messages.theme);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
-  /// The app and the background task may both find version 1 and upgrade at the
-  /// same time. The write lock makes the second one wait, and it then finds the
+  /// The app and the background task may both find an old version and upgrade
+  /// at the same time. The write lock makes the second one wait, and it then finds the
   /// column already there.
-  Future<void> _addTheme(Migrator m) => writeTransaction(() async {
-    final columns = await customSelect(
-      "SELECT 1 FROM pragma_table_info('app_settings') WHERE name = 'theme'",
+  Future<void> _addColumn(
+    Migrator m,
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<Object> column,
+  ) => writeTransaction(() async {
+    final existing = await customSelect(
+      'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+      variables: [Variable(table.actualTableName), Variable(column.name)],
     ).get();
-    if (columns.isEmpty) await m.addColumn(appSettings, appSettings.theme);
+    if (existing.isEmpty) await m.addColumn(table, column);
   });
 
   /// Runs [action] in a transaction that holds the write lock from the start,

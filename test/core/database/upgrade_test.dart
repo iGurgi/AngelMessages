@@ -53,7 +53,7 @@ void main() {
 
   Map<String, List<List<Object?>>> contents() => {
     for (final (table, columns) in [
-      ('messages', '*'),
+      ('messages', 'id, title, body, updated_at, shown_count, last_shown_at'),
       ('planned_slots', '*'),
       (
         'app_settings',
@@ -81,7 +81,7 @@ void main() {
       isTrue,
     );
     expect(contents(), before);
-    expect(raw.userVersion, 2);
+    expect(raw.userVersion, 3);
     final states = await app.container
         .read(messageRepositoryProvider)
         .shownStates();
@@ -93,13 +93,30 @@ void main() {
     final fresh = TestApp();
     addTearDown(fresh.close);
     Future<List<Map<String, Object?>>> columns(TestApp app) async => [
-      for (final row
-          in await app.db
-              .customSelect("SELECT * FROM pragma_table_info('app_settings')")
-              .get())
-        row.data,
+      for (final table in ['app_settings', 'messages'])
+        for (final row
+            in await app.db
+                .customSelect("SELECT * FROM pragma_table_info('$table')")
+                .get())
+          row.data,
     ];
     expect(await columns(updated), await columns(fresh));
+  });
+
+  test('updating from version 2 keeps the chosen app theme', () async {
+    raw.execute('''
+ALTER TABLE app_settings ADD COLUMN "theme" TEXT NOT NULL DEFAULT 'system';
+UPDATE app_settings SET theme = 'dark';
+PRAGMA user_version = 2;
+''');
+    final before = contents();
+    final app = open();
+    final settings = app.container.read(settingsRepositoryProvider);
+    expect((await settings.load()).theme, ThemeChoice.dark);
+    final messages = app.container.read(messageRepositoryProvider);
+    expect((await messages.find('a'))!.theme, isNull);
+    expect(contents(), before);
+    expect(raw.userVersion, 3);
   });
 
   test('the app and the background task can update together', () async {
@@ -119,7 +136,7 @@ void main() {
       ThemeChoice.system,
     ]);
     expect(contents(), before);
-    expect(raw.userVersion, 2);
+    expect(raw.userVersion, 3);
   });
 
   test('an update that stopped before saving its version continues', () async {
@@ -127,6 +144,6 @@ void main() {
     raw.userVersion = 1;
     final settings = open().container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.system);
-    expect(raw.userVersion, 2);
+    expect(raw.userVersion, 3);
   });
 }

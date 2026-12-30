@@ -71,6 +71,15 @@ class $MessagesTable extends Messages
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<MessageTheme?, String> theme =
+      GeneratedColumn<String>(
+        'theme',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<MessageTheme?>($MessagesTable.$converterthemen);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
@@ -78,6 +87,7 @@ class $MessagesTable extends Messages
     updatedAt,
     shownCount,
     lastShownAt,
+    theme,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -168,6 +178,12 @@ class $MessagesTable extends Messages
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_shown_at'],
       ),
+      theme: $MessagesTable.$converterthemen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}theme'],
+        ),
+      ),
     );
   }
 
@@ -175,6 +191,11 @@ class $MessagesTable extends Messages
   $MessagesTable createAlias(String alias) {
     return $MessagesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<MessageTheme, String, String> $convertertheme =
+      const EnumNameConverter<MessageTheme>(MessageTheme.values);
+  static JsonTypeConverter2<MessageTheme?, String?, String?> $converterthemen =
+      JsonTypeConverter2.asNullable($convertertheme);
 }
 
 class MessageRow extends DataClass implements Insertable<MessageRow> {
@@ -187,6 +208,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
   /// count are the ones still waiting to be shown in the current cycle.
   final int shownCount;
   final DateTime? lastShownAt;
+
+  /// Added in schema version 3.
+  final MessageTheme? theme;
   const MessageRow({
     required this.id,
     required this.title,
@@ -194,6 +218,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     required this.updatedAt,
     required this.shownCount,
     this.lastShownAt,
+    this.theme,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -205,6 +230,11 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     map['shown_count'] = Variable<int>(shownCount);
     if (!nullToAbsent || lastShownAt != null) {
       map['last_shown_at'] = Variable<DateTime>(lastShownAt);
+    }
+    if (!nullToAbsent || theme != null) {
+      map['theme'] = Variable<String>(
+        $MessagesTable.$converterthemen.toSql(theme),
+      );
     }
     return map;
   }
@@ -219,6 +249,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       lastShownAt: lastShownAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastShownAt),
+      theme: theme == null && nullToAbsent
+          ? const Value.absent()
+          : Value(theme),
     );
   }
 
@@ -234,6 +267,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       shownCount: serializer.fromJson<int>(json['shownCount']),
       lastShownAt: serializer.fromJson<DateTime?>(json['lastShownAt']),
+      theme: $MessagesTable.$converterthemen.fromJson(
+        serializer.fromJson<String?>(json['theme']),
+      ),
     );
   }
   @override
@@ -246,6 +282,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'shownCount': serializer.toJson<int>(shownCount),
       'lastShownAt': serializer.toJson<DateTime?>(lastShownAt),
+      'theme': serializer.toJson<String?>(
+        $MessagesTable.$converterthemen.toJson(theme),
+      ),
     };
   }
 
@@ -256,6 +295,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     DateTime? updatedAt,
     int? shownCount,
     Value<DateTime?> lastShownAt = const Value.absent(),
+    Value<MessageTheme?> theme = const Value.absent(),
   }) => MessageRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -263,6 +303,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     shownCount: shownCount ?? this.shownCount,
     lastShownAt: lastShownAt.present ? lastShownAt.value : this.lastShownAt,
+    theme: theme.present ? theme.value : this.theme,
   );
   MessageRow copyWithCompanion(MessagesCompanion data) {
     return MessageRow(
@@ -276,6 +317,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       lastShownAt: data.lastShownAt.present
           ? data.lastShownAt.value
           : this.lastShownAt,
+      theme: data.theme.present ? data.theme.value : this.theme,
     );
   }
 
@@ -287,14 +329,15 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           ..write('body: $body, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('shownCount: $shownCount, ')
-          ..write('lastShownAt: $lastShownAt')
+          ..write('lastShownAt: $lastShownAt, ')
+          ..write('theme: $theme')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, title, body, updatedAt, shownCount, lastShownAt);
+      Object.hash(id, title, body, updatedAt, shownCount, lastShownAt, theme);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -304,7 +347,8 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           other.body == this.body &&
           other.updatedAt == this.updatedAt &&
           other.shownCount == this.shownCount &&
-          other.lastShownAt == this.lastShownAt);
+          other.lastShownAt == this.lastShownAt &&
+          other.theme == this.theme);
 }
 
 class MessagesCompanion extends UpdateCompanion<MessageRow> {
@@ -314,6 +358,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
   final Value<DateTime> updatedAt;
   final Value<int> shownCount;
   final Value<DateTime?> lastShownAt;
+  final Value<MessageTheme?> theme;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
@@ -322,6 +367,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     this.updatedAt = const Value.absent(),
     this.shownCount = const Value.absent(),
     this.lastShownAt = const Value.absent(),
+    this.theme = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MessagesCompanion.insert({
@@ -331,6 +377,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     required DateTime updatedAt,
     this.shownCount = const Value.absent(),
     this.lastShownAt = const Value.absent(),
+    this.theme = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -343,6 +390,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Expression<DateTime>? updatedAt,
     Expression<int>? shownCount,
     Expression<DateTime>? lastShownAt,
+    Expression<String>? theme,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -352,6 +400,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (shownCount != null) 'shown_count': shownCount,
       if (lastShownAt != null) 'last_shown_at': lastShownAt,
+      if (theme != null) 'theme': theme,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -363,6 +412,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Value<DateTime>? updatedAt,
     Value<int>? shownCount,
     Value<DateTime?>? lastShownAt,
+    Value<MessageTheme?>? theme,
     Value<int>? rowid,
   }) {
     return MessagesCompanion(
@@ -372,6 +422,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       shownCount: shownCount ?? this.shownCount,
       lastShownAt: lastShownAt ?? this.lastShownAt,
+      theme: theme ?? this.theme,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -397,6 +448,11 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     if (lastShownAt.present) {
       map['last_shown_at'] = Variable<DateTime>(lastShownAt.value);
     }
+    if (theme.present) {
+      map['theme'] = Variable<String>(
+        $MessagesTable.$converterthemen.toSql(theme.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -412,6 +468,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('shownCount: $shownCount, ')
           ..write('lastShownAt: $lastShownAt, ')
+          ..write('theme: $theme, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1105,6 +1162,7 @@ typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   required DateTime updatedAt,
   Value<int> shownCount,
   Value<DateTime?> lastShownAt,
+  Value<MessageTheme?> theme,
   Value<int> rowid,
 });
 typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
@@ -1114,6 +1172,7 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
   Value<DateTime> updatedAt,
   Value<int> shownCount,
   Value<DateTime?> lastShownAt,
+  Value<MessageTheme?> theme,
   Value<int> rowid,
 });
 
@@ -1177,6 +1236,12 @@ class $$MessagesTableFilterComposer
   ColumnFilters<DateTime> get lastShownAt => $composableBuilder(
     column: $table.lastShownAt,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MessageTheme?, MessageTheme, String>
+  get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   Expression<bool> plannedSlotsRefs(
@@ -1243,6 +1308,11 @@ class $$MessagesTableOrderingComposer
     column: $table.lastShownAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MessagesTableAnnotationComposer
@@ -1275,6 +1345,9 @@ class $$MessagesTableAnnotationComposer
     column: $table.lastShownAt,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<MessageTheme?, String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
 
   Expression<T> plannedSlotsRefs<T extends Object>(
     Expression<T> Function($$PlannedSlotsTableAnnotationComposer a) f,
@@ -1336,6 +1409,7 @@ class $$MessagesTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> shownCount = const Value.absent(),
                 Value<DateTime?> lastShownAt = const Value.absent(),
+                Value<MessageTheme?> theme = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
@@ -1344,6 +1418,7 @@ class $$MessagesTableTableManager
                 updatedAt: updatedAt,
                 shownCount: shownCount,
                 lastShownAt: lastShownAt,
+                theme: theme,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1354,6 +1429,7 @@ class $$MessagesTableTableManager
                 required DateTime updatedAt,
                 Value<int> shownCount = const Value.absent(),
                 Value<DateTime?> lastShownAt = const Value.absent(),
+                Value<MessageTheme?> theme = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
@@ -1362,6 +1438,7 @@ class $$MessagesTableTableManager
                 updatedAt: updatedAt,
                 shownCount: shownCount,
                 lastShownAt: lastShownAt,
+                theme: theme,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

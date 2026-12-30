@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Message {
 
- String get id; String get title; String get body; DateTime get updatedAt;
+ String get id; String get title; String get body; DateTime get updatedAt;/// Null if the message has none, or one this version doesn't know yet.
+@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MessageTheme? get theme;
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $MessageCopyWith<Message> get copyWith => _$MessageCopyWithImpl<Message>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Message;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.theme, _this.theme) || other.theme == _this.theme));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Message;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.body,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.body,_this.updatedAt,_this.theme);
 }
 
 @override
 String toString() {
   final _this = this as Message;
-  return 'Message(id: ${_this.id}, title: ${_this.title}, body: ${_this.body}, updatedAt: ${_this.updatedAt})';
+  return 'Message(id: ${_this.id}, title: ${_this.title}, body: ${_this.body}, updatedAt: ${_this.updatedAt}, theme: ${_this.theme})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $MessageCopyWith<$Res>  {
   factory $MessageCopyWith(Message value, $Res Function(Message) _then) = _$MessageCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String body, DateTime updatedAt
+ String id, String title, String body, DateTime updatedAt,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MessageTheme? theme
 });
 
 
@@ -71,13 +72,14 @@ class _$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? body = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? body = null,Object? updatedAt = null,Object? theme = freezed,}) {
   return _then(Message(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,theme: freezed == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
+as MessageTheme?,
   ));
 }
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String body,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String body,  DateTime updatedAt, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MessageTheme? theme)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.body,_that.updatedAt,_that.theme);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String body,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String body,  DateTime updatedAt, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MessageTheme? theme)  $default,) {final _that = this;
 switch (_that) {
 case _Message():
-return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.body,_that.updatedAt,_that.theme);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String body,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String body,  DateTime updatedAt, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MessageTheme? theme)?  $default,) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.body,_that.updatedAt,_that.theme);case _:
   return null;
 
 }
@@ -218,13 +220,15 @@ return $default(_that.id,_that.title,_that.body,_that.updatedAt);case _:
 @JsonSerializable()
 
 class _Message implements Message {
-  const _Message({required this.id, required this.title, required this.body, required this.updatedAt});
+  const _Message({required this.id, required this.title, required this.body, required this.updatedAt, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.theme});
   factory _Message.fromJson(Map<String, dynamic> json) => _$MessageFromJson(json);
 
 @override final  String id;
 @override final  String title;
 @override final  String body;
 @override final  DateTime updatedAt;
+/// Null if the message has none, or one this version doesn't know yet.
+@override@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  MessageTheme? theme;
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.theme, theme) || other.theme == theme));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,body,updatedAt);
+    return Object.hash(runtimeType,id,title,body,updatedAt,theme);
 }
 
 @override
 String toString() {
-    return 'Message(id: $id, title: $title, body: $body, updatedAt: $updatedAt)';
+    return 'Message(id: $id, title: $title, body: $body, updatedAt: $updatedAt, theme: $theme)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$MessageCopyWith<$Res> implements $MessageCopyWith<$Res> {
   factory _$MessageCopyWith(_Message value, $Res Function(_Message) _then) = __$MessageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String body, DateTime updatedAt
+ String id, String title, String body, DateTime updatedAt,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MessageTheme? theme
 });
 
 
@@ -278,13 +282,14 @@ class __$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? body = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? body = null,Object? updatedAt = null,Object? theme = freezed,}) {
   return _then(_Message(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,theme: freezed == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
+as MessageTheme?,
   ));
 }
 

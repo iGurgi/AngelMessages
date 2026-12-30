@@ -3,6 +3,8 @@ import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/app/theme.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/domain/message.dart';
+import 'package:angel_messages/features/messages/domain/message_theme.dart';
+import 'package:angel_messages/features/messages/presentation/message_theme_style.dart';
 import 'package:angel_messages/features/messages/presentation/message_view.dart';
 import 'package:angel_messages/features/notifications/application/app_refresher.dart';
 import 'package:flutter/semantics.dart';
@@ -158,6 +160,50 @@ void main() {
     );
     await tester.pumpAndSettle();
     semantics.dispose();
+  });
+
+  BorderSide borderOf(WidgetTester tester) =>
+      (tester.widget<Card>(find.byType(Card)).shape! as RoundedRectangleBorder)
+          .side;
+
+  testWidgets('each theme has its own picture, name and border', (
+    tester,
+  ) async {
+    final looks = <(IconData, String, Color)>[];
+    for (final theme in MessageTheme.values) {
+      await show(tester, AsyncData(testMessage(theme.name, theme: theme)));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(theme.icon), findsOneWidget);
+      expect(find.text(theme.label), findsOneWidget);
+      looks.add((theme.icon, theme.label, borderOf(tester).color));
+    }
+    final count = MessageTheme.values.length;
+    expect(looks.map((l) => l.$1).toSet(), hasLength(count));
+    expect(looks.map((l) => l.$2).toSet(), hasLength(count));
+    expect(looks.map((l) => l.$3).toSet(), hasLength(count));
+  });
+
+  testWidgets('a message without a theme keeps the plain card', (tester) async {
+    await show(tester, AsyncData(testMessage('a')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
+    expect(
+      borderOf(tester).color,
+      buildTheme(Brightness.light).colorScheme.outlineVariant,
+    );
+  });
+
+  testWidgets('every theme fits a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final theme in MessageTheme.values) {
+      await show(tester, AsyncData(testMessage(theme.name, theme: theme)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: theme.name);
+    }
   });
 
   testWidgets('loading, error and empty states share the card', (tester) async {

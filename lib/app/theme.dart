@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/messages/domain/message_theme.dart';
+
 /// The bundled serif used for titles. Other text keeps the system font.
 const titleFontFamily = 'Cormorant Garamond';
 
@@ -51,7 +53,10 @@ ThemeData buildTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: colors,
     textTheme: text,
-    extensions: [dark ? SkyColors.night : SkyColors.dawn],
+    extensions: [
+      dark ? SkyColors.night : SkyColors.dawn,
+      dark ? MessageThemeColors.dark : MessageThemeColors.light,
+    ],
     // SkyBackground paints behind the message screens.
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarThemeData(
@@ -165,4 +170,51 @@ class SkyColors extends ThemeExtension<SkyColors> {
           bottom: Color.lerp(bottom, other.bottom, t)!,
           star: Color.lerp(star, other.star, t)!,
         );
+}
+
+/// The color of each message theme, for the border, picture and name on a card.
+@immutable
+class MessageThemeColors extends ThemeExtension<MessageThemeColors> {
+  const MessageThemeColors(this._colors);
+
+  static const light = MessageThemeColors({
+    .trust: Color(0xFF5B3FA8),
+    .guidance: Color(0xFF7A5600),
+    .sky: Color(0xFF2F4F9E),
+    .nature: Color(0xFF2F6B3A),
+    .rest: Color(0xFF4A6480),
+    .courage: Color(0xFFB3261E),
+    .healing: Color(0xFF00696B),
+    .selfWorth: Color(0xFF8A2F86),
+    .connection: Color(0xFFA8326E),
+    .joy: Color(0xFF97500A),
+  });
+
+  static const dark = MessageThemeColors({
+    .trust: Color(0xFFCBBEFF),
+    .guidance: Color(0xFFEBCB82),
+    .sky: Color(0xFF9CC2FF),
+    .nature: Color(0xFFA3D9A0),
+    .rest: Color(0xFFB8C9DC),
+    .courage: Color(0xFFFFB0A3),
+    .healing: Color(0xFF86D6D3),
+    .selfWorth: Color(0xFFEEB1EE),
+    .connection: Color(0xFFFFAFCB),
+    .joy: Color(0xFFFFC08A),
+  });
+
+  final Map<MessageTheme, Color> _colors;
+
+  Color of(MessageTheme theme) => _colors[theme]!;
+
+  @override
+  MessageThemeColors copyWith() => this;
+
+  @override
+  MessageThemeColors lerp(MessageThemeColors? other, double t) => other == null
+      ? this
+      : MessageThemeColors({
+          for (final theme in MessageTheme.values)
+            theme: Color.lerp(of(theme), other.of(theme), t)!,
+        });
 }

@@ -3,240 +3,280 @@
     "id": "starter-01",
     "title": "You are exactly on time",
     "body": "Nothing meant for you is running late. Trust the pace of your own unfolding.",
+    "theme": "trust",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-02",
     "title": "The moon is not in a hurry",
     "body": "She grows, glows and rests, and is whole through all of it. So are you.",
+    "theme": "sky",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-03",
     "title": "Your intuition already knows",
     "body": "That quiet feeling came before the doubt. Give it a minute of your full attention.",
+    "theme": "guidance",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-04",
     "title": "Protect your energy",
     "body": "You can love someone and still close the door. A boundary is a circle drawn with care.",
+    "theme": "selfWorth",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-05",
     "title": "Plant something small",
     "body": "One honest intention is enough for today. Tend it and let the roots do their secret work.",
+    "theme": "nature",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-06",
     "title": "You are allowed to rest",
     "body": "Even the earth goes still in winter. Rest is part of the magic, not a break from it.",
+    "theme": "rest",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-07",
     "title": "Look up tonight",
     "body": "The same stars have guided wanderers for thousands of years. They have room for your questions too.",
+    "theme": "sky",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-08",
     "title": "Release what is finished",
     "body": "Breathe out the thing you have been carrying. Your hands are needed for what comes next.",
+    "theme": "healing",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-09",
     "title": "Light a candle for yourself",
     "body": "You keep so many flames burning for others. Let one of them be yours.",
+    "theme": "selfWorth",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-10",
     "title": "A sign is on its way",
     "body": "Keep your eyes soft and your heart open. You will know it when it finds you.",
+    "theme": "guidance",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-11",
     "title": "Your softness is a power",
     "body": "Water shapes stone without ever raising its voice. Stay gentle and keep moving.",
+    "theme": "rest",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-12",
     "title": "Ask for what you want",
     "body": "Say it out loud, clearly and without apology. The universe listens well to honest words.",
+    "theme": "courage",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-13",
     "title": "You have been here before",
     "body": "You have crossed darker woods than this one. The part of you that found the path is still here.",
+    "theme": "courage",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-14",
     "title": "Bless your own beginning",
     "body": "You do not need permission to start again. Every new moon does it in the dark.",
+    "theme": "courage",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-15",
     "title": "Let it be easy",
     "body": "Not everything worthwhile has to be hard. Notice where the door is already open.",
+    "theme": "trust",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-16",
     "title": "Your ancestors are proud",
     "body": "You are the dream of many who came before. Stand tall in the love that carried you here.",
+    "theme": "connection",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-17",
     "title": "Come back to your body",
     "body": "Feel your feet on the ground and your breath in your chest. You are home.",
+    "theme": "rest",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-18",
     "title": "There is magic in the ordinary",
     "body": "Stir your tea slowly. Sweep the doorway with purpose. Small rituals make a sacred life.",
+    "theme": "joy",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-19",
     "title": "You are not too much",
     "body": "The ocean never makes itself smaller for the shore. Take up your space.",
+    "theme": "selfWorth",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-20",
     "title": "Forgive the earlier you",
     "body": "They did their best with the light they had. Thank them and carry the lantern on.",
+    "theme": "healing",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-21",
     "title": "Trust the pause",
     "body": "A silence is not a refusal. Something is gathering itself for you.",
+    "theme": "trust",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-22",
     "title": "Your presence is a gift",
     "body": "Someone's day is brighter because you are in it, even if they never found the words to say so.",
+    "theme": "connection",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-23",
     "title": "Follow what glows",
     "body": "Notice what makes you feel more alive. Curiosity is a compass.",
+    "theme": "guidance",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-24",
     "title": "The tide always turns",
     "body": "What has gone out is already gathering to return. Stay close to the shore.",
+    "theme": "nature",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-25",
     "title": "Speak kindly to yourself",
     "body": "Your words are spells, and you are always listening. Choose ones that heal.",
+    "theme": "selfWorth",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-26",
     "title": "You are held",
     "body": "Even when you feel alone, love surrounds you in more forms than you can count.",
+    "theme": "connection",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-27",
     "title": "Let the wind have it",
     "body": "Name the worry once, then give it to the air. It does not have to live in you.",
+    "theme": "healing",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-28",
     "title": "Your light is needed",
     "body": "Someone is finding their way by it right now. Keep shining, even softly.",
+    "theme": "connection",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-29",
     "title": "Honor how far you have come",
     "body": "Look back for a moment, not to stay there, but to see the mountain you climbed.",
+    "theme": "courage",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-30",
     "title": "Choose peace today",
     "body": "Not every storm is yours to stand in. You can watch this one from the window.",
+    "theme": "rest",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-31",
     "title": "Everything has its season",
     "body": "Some things bloom in spring and some wait for the frost. Yours is coming.",
+    "theme": "nature",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-32",
     "title": "Your heart is wise",
     "body": "It has broken, mended and kept its warmth. Let it have a say today.",
+    "theme": "healing",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-33",
     "title": "Make room for wonder",
     "body": "Leave one corner of today unplanned. Marvelous things like an open space.",
+    "theme": "joy",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-34",
     "title": "You are made of stardust",
     "body": "The elements in your bones were forged in ancient stars. You belong to all of this.",
+    "theme": "sky",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-35",
     "title": "Say thank you",
     "body": "Name three small blessings before you sleep. Gratitude leaves the porch light on for more.",
+    "theme": "joy",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-36",
     "title": "The path appears as you walk",
     "body": "You only need to see the next step. Take it, and the one after will show itself.",
+    "theme": "trust",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-37",
     "title": "Let joy in",
     "body": "You do not have to earn it first. It has been waiting patiently at your door.",
+    "theme": "joy",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-38",
     "title": "You can change your mind",
     "body": "Snakes shed their skin and trees drop their leaves. Growth is allowed to look like letting go.",
+    "theme": "healing",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-39",
     "title": "Listen to the quiet",
     "body": "Turn down the noise for one minute. What you need to hear has been whispering.",
+    "theme": "guidance",
     "updatedAt": "2026-01-01T00:00:00Z"
   },
   {
     "id": "starter-40",
     "title": "You are a blessing",
     "body": "Not because of what you do or what you give. Simply because you are here.",
+    "theme": "selfWorth",
     "updatedAt": "2026-01-01T00:00:00Z"
   }
 ]
