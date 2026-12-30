@@ -32,7 +32,7 @@ flutter run --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
 | `release` | What testers have | Xcode Cloud, then TestFlight |
 
 Merging to `main` does not send a build to TestFlight. When `main` is ready for
-testers, move `release` up to it:
+testers and Flutter CI has passed on its latest commit, move `release` up to it:
 
 ```sh
 git fetch origin && git push origin origin/main:release

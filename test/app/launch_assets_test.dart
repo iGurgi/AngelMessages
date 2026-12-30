@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:angel_messages/app/theme.dart';
@@ -29,10 +30,26 @@ void main() {
     expect(shapes('ic_notification'), appIcon);
   });
 
-  test('launch screens use the theme colors', () {
-    final ios = File(
-      'ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json',
+  test('the Android icon background uses the night sky colors', () {
+    final background = File(
+      'android/app/src/main/res/drawable/ic_launcher_background.xml',
     ).readAsStringSync();
+    const sky = SkyColors.night;
+    for (final (name, color) in [
+      ('startColor', sky.top),
+      ('centerColor', sky.middle),
+      ('endColor', sky.bottom),
+    ]) {
+      expect(background, contains('android:$name="#${_hex(color)}"'));
+    }
+  });
+
+  test('launch screens use the theme colors', () {
+    final iosFile = File(
+      'ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json',
+    );
+    final ios = jsonDecode(iosFile.readAsStringSync()) as Map<String, dynamic>;
+    final iosColors = (ios['colors'] as List).cast<Map<String, dynamic>>();
     for (final (brightness, folder) in [
       (Brightness.light, 'values'),
       (Brightness.dark, 'values-night'),
@@ -49,15 +66,21 @@ void main() {
       ]) {
         expect(android, contains('name="$name">#${_hex(color)}<'));
       }
+      // The light color is the entry with no appearance.
+      final iosColor = iosColors.singleWhere((entry) {
+        final appearances = entry['appearances'] as List? ?? const [];
+        final isDark = appearances.any(
+          (appearance) => (appearance as Map)['value'] == 'dark',
+        );
+        return isDark == (brightness == Brightness.dark);
+      });
       final middle = _hex(sky.middle);
-      expect(
-        ios.replaceAll(RegExp(r'\s'), ''),
-        contains(
-          '"red":"0x${middle.substring(2, 4)}",'
-          '"green":"0x${middle.substring(4, 6)}",'
-          '"blue":"0x${middle.substring(6, 8)}"',
-        ),
-      );
+      expect((iosColor['color'] as Map)['components'], {
+        'alpha': '1.000',
+        'red': '0x${middle.substring(2, 4)}',
+        'green': '0x${middle.substring(4, 6)}',
+        'blue': '0x${middle.substring(6, 8)}',
+      });
     }
   });
 }
