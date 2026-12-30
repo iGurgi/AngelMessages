@@ -2,6 +2,7 @@ import 'package:angel_messages/app/app.dart';
 import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,6 +211,15 @@ void main() {
       await goTo(tester, app, location);
       expect(tester.takeException(), isNull);
     }
+    await goTo(tester, app, todayLocation);
+    final title = tester.renderObject<RenderParagraph>(
+      find.text('Angel Messages'),
+    );
+    expect(title.didExceedMaxLines, isFalse);
+    expect(
+      tester.getRect(find.text('Angel Messages')).right,
+      lessThanOrEqualTo(tester.getRect(find.byTooltip('Share message')).left),
+    );
     await stop(tester, app);
   });
 }

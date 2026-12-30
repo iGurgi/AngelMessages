@@ -7,6 +7,7 @@ import '../../../core/time/clock.dart';
 import '../../notifications/application/notification_providers.dart';
 import '../data/message_api.dart';
 import '../data/message_repository.dart';
+import '../data/message_sharer.dart';
 import '../data/message_sync_service.dart';
 import '../domain/message.dart';
 import '../domain/message_picker.dart';
@@ -54,6 +55,9 @@ MessageSyncService messageSyncService(Ref ref) => MessageSyncService(
   settings: ref.watch(settingsRepositoryProvider),
   clock: ref.watch(clockProvider),
 );
+
+@Riverpod(keepAlive: true)
+MessageSharer messageSharer(Ref ref) => const SystemMessageSharer();
 
 /// The message on the Today screen.
 @riverpod
