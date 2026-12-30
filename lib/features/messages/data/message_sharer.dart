@@ -21,7 +21,8 @@ class SystemMessageSharer implements MessageSharer {
     await SharePlus.instance.share(
       ShareParams(
         text: '${message.title}\n\n${message.body}',
-        subject: message.title,
+        // iOS rejects an empty subject.
+        subject: message.title.isEmpty ? null : message.title,
         sharePositionOrigin: origin,
       ),
     );

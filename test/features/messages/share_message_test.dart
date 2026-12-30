@@ -51,6 +51,17 @@ void main() {
       });
     });
 
+    test('gets no subject when the title is empty', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return 'some.app';
+      });
+      await sharer.share(testMessage('a', title: ''));
+      // iOS rejects an empty subject.
+      expect(calls.single.arguments, isNot(contains('subject')));
+    });
+
     test('can be cancelled', () async {
       // What Android and iOS answer when the sheet is closed.
       messenger.setMockMethodCallHandler(channel, (_) async => '');

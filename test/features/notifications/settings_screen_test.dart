@@ -1,6 +1,7 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:angel_messages/app/theme.dart';
+import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/notifications/presentation/settings_screen.dart';
 import 'package:flutter/semantics.dart';
@@ -125,6 +126,28 @@ void main() {
     expect(find.text(keepOne), findsNothing);
   });
 
+  testWidgets('a schedule that cannot be saved says so', (tester) async {
+    const message = 'Your choice could not be saved. Please try again.';
+    final app = await show(tester);
+    await app.db.customStatement(
+      'CREATE TRIGGER fail BEFORE UPDATE OF schedule ON app_settings '
+      "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+    );
+    await tester.tap(find.text('Every hour'));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsOneWidget);
+    expectSelected(tester, angelTimes: true, hourly: false);
+    expect(await stored(app), 'angelTimes');
+
+    // Trying again works.
+    await app.db.customStatement('DROP TRIGGER fail');
+    await tester.tap(find.text('Every hour'));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+    expectSelected(tester, angelTimes: true, hourly: true);
+    expect(await stored(app), 'both');
+  });
+
   testWidgets('times follow the 12- or 24-hour setting', (tester) async {
     await show(tester);
     expect(find.text('1:11 PM'), findsOneWidget);
@@ -207,6 +230,38 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('the notification dialogs fit a small phone with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final gateway = FakeNotificationGateway(enabled: false, exact: false);
+    final app = await show(tester, gateway: gateway, textScale: 2);
+    // Without a message, filling the queue would wait for the asset bundle.
+    await app.container.read(messageRepositoryProvider).saveMessages([
+      testMessage('a'),
+    ]);
+    await tester.scrollUntilVisible(find.text('Notifications are off'), 100);
+    await tester.ensureVisible(find.text('Notifications are off'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Notifications are off'));
+    for (final (title, confirm) in [
+      ('Messages at meaningful times', 'Continue'),
+      ('Arrive right on time', 'Open settings'),
+    ]) {
+      // The second dialog opens only after the queue is filled.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(confirm));
+    }
+    await tester.pumpAndSettle();
+    expect(gateway.permissionRequests, 1);
+    expect(gateway.exactRequests, 1);
+  }, variant: const TargetPlatformVariant({.android, .iOS}));
 
   testWidgets('every notification state is shown in a card', (tester) async {
     for (final (enabled, exact, title, subtitle) in [

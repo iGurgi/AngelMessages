@@ -35,6 +35,10 @@ class SettingsScreen extends StatelessWidget {
   );
 }
 
+const _notSaved = SnackBar(
+  content: Text('Your choice could not be saved. Please try again.'),
+);
+
 class _SectionCard extends StatelessWidget {
   const _SectionCard({required this.child});
 
@@ -153,10 +157,18 @@ class _SchedulePickerState extends ConsumerState<_SchedulePicker> {
     setState(() => _picked = schedule);
     try {
       await ref.read(appRefresherProvider.notifier).setSchedule(schedule);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Could not save the schedule',
+        name: 'notifications',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) return;
       // Not saved, so show the stored choice again.
-      if (mounted) setState(() => _picked = null);
-      rethrow;
+      setState(() => _picked = null);
+      messenger.showSnackBar(_notSaved);
     }
   }
 }
@@ -292,11 +304,7 @@ class _ThemePicker extends ConsumerWidget {
         stackTrace: stackTrace,
       );
       if (!context.mounted) return;
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Your choice could not be saved. Please try again.'),
-        ),
-      );
+      messenger.showSnackBar(_notSaved);
     }
   }
 }
