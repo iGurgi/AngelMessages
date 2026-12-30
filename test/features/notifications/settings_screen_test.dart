@@ -1,4 +1,7 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:angel_messages/app/theme.dart';
+import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/notifications/presentation/settings_screen.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fakes.dart';
 
 void main() {
-  Future<void> show(
+  Future<TestApp> show(
     WidgetTester tester, {
     FakeNotificationGateway? gateway,
     bool use24Hour = false,
@@ -32,6 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     // Runs before the framework checks for leftover timers.
     addTearDown(() => tester.pumpWidget(const SizedBox()));
+    return app;
   }
 
   RoundedRectangleBorder shapeOf(WidgetTester tester, String title) =>
@@ -45,25 +49,80 @@ void main() {
               .shape!
           as RoundedRectangleBorder;
 
-  testWidgets('the selected schedule is outlined and bold', (tester) async {
-    await show(tester);
-    void expectSelected(String title, {required bool selected}) {
+  void expectSelected(
+    WidgetTester tester, {
+    required bool angelTimes,
+    required bool hourly,
+  }) {
+    for (final (title, selected) in [
+      ('Angel times', angelTimes),
+      ('Every hour', hourly),
+    ]) {
+      final tile = find.ancestor(
+        of: find.text(title),
+        matching: find.byType(CheckboxListTile),
+      );
+      expect(tester.widget<CheckboxListTile>(tile).value, selected);
       expect(shapeOf(tester, title).side.color.a, selected ? 1 : 0);
       expect(
         tester.widget<Text>(find.text(title)).style?.fontWeight,
         selected ? FontWeight.w700 : null,
       );
     }
+  }
 
-    expectSelected('Angel times', selected: true);
-    expectSelected('Every hour', selected: false);
+  Future<String> stored(TestApp app) async =>
+      (await app.container.read(settingsRepositoryProvider).load())
+          .schedule
+          .name;
+
+  const keepOne =
+      'Keep at least one schedule on. To stop messages, turn off '
+      'notifications.';
+
+  testWidgets('either schedule or both can be selected', (tester) async {
+    final app = await show(tester);
+    expectSelected(tester, angelTimes: true, hourly: false);
     final position = tester.getTopLeft(find.text('Every hour'));
 
     await tester.tap(find.text('Every hour'));
     await tester.pumpAndSettle();
-    expectSelected('Angel times', selected: false);
-    expectSelected('Every hour', selected: true);
+    expectSelected(tester, angelTimes: true, hourly: true);
     expect(tester.getTopLeft(find.text('Every hour')), position);
+    expect(await stored(app), 'both');
+
+    await tester.tap(find.text('Angel times'));
+    await tester.pumpAndSettle();
+    expectSelected(tester, angelTimes: false, hourly: true);
+    expect(await stored(app), 'hourly');
+    expect(find.text(keepOne), findsNothing);
+  });
+
+  testWidgets('the last schedule stays on and says why', (tester) async {
+    final app = await show(tester);
+    await tester.tap(find.text('Angel times'));
+    await tester.pumpAndSettle();
+    expect(find.text(keepOne), findsOneWidget);
+    expectSelected(tester, angelTimes: true, hourly: false);
+    expect(await stored(app), 'angelTimes');
+
+    // The message no longer applies once another schedule is on.
+    await tester.tap(find.text('Every hour'));
+    await tester.pumpAndSettle();
+    expect(find.text(keepOne), findsNothing);
+    expectSelected(tester, angelTimes: true, hourly: true);
+  });
+
+  testWidgets('quick taps build on each other', (tester) async {
+    final app = await show(tester);
+    await tester.tap(find.text('Every hour'));
+    // One frame, before the queue is refilled.
+    await tester.pump();
+    await tester.tap(find.text('Angel times'));
+    await tester.pumpAndSettle();
+    expectSelected(tester, angelTimes: false, hourly: true);
+    expect(await stored(app), 'hourly');
+    expect(find.text(keepOne), findsNothing);
   });
 
   testWidgets('times follow the 12- or 24-hour setting', (tester) async {
@@ -94,7 +153,7 @@ void main() {
     void visit(SemanticsNode node) {
       // Merged nodes are part of their parent, not separate stops.
       if (node.isMergedIntoParent) return;
-      if (node.getSemanticsData().flagsCollection.isInMutuallyExclusiveGroup) {
+      if (node.getSemanticsData().flagsCollection.isChecked != .none) {
         options.add(node);
       }
       node.visitChildren((child) {
@@ -109,6 +168,10 @@ void main() {
           '5:55 PM\n10:22 PM',
       'Every hour\nOn the hour, 8:00 AM to 10:00 PM',
     ]);
+    expect(
+      options.map((node) => node.getSemanticsData().flagsCollection.isChecked),
+      [CheckedState.isTrue, CheckedState.isFalse],
+    );
     semantics.dispose();
   });
 

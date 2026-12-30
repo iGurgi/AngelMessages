@@ -96,6 +96,22 @@ void main() {
     expect(app.gateway.maxPendingSeen, lessThanOrEqualTo(60));
   });
 
+  test('turning one of both schedules off removes only its times', () async {
+    await choose(.both);
+    await planner.refill();
+    final before = localTimes();
+    expect(before, hasLength(23));
+
+    await choose(.angelTimes);
+    await planner.refill();
+    final angelTimes = localTimes();
+    expect(angelTimes, hasLength(8));
+    expect(before.difference(angelTimes), hasLength(15));
+    expect(before.difference(angelTimes), everyElement(endsWith(':00')));
+    expect(queue(), hasLength(60));
+    expect(app.gateway.maxPendingSeen, lessThanOrEqualTo(60));
+  });
+
   test(
     'a time zone change moves notifications to the new local time',
     () async {
