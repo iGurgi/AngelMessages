@@ -7,8 +7,8 @@ set -e
 
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
-# Same channel as .github/workflows/flutter-ci.yml.
-git clone https://github.com/flutter/flutter.git --depth 1 -b stable "$HOME/flutter"
+# Keep this version in sync with .github/workflows/flutter-ci.yml.
+git clone https://github.com/flutter/flutter.git --depth 1 -b 3.50.4 "$HOME/flutter"
 export PATH="$HOME/flutter/bin:$PATH"
 
 flutter precache --ios
