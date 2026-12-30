@@ -1,8 +1,12 @@
+import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_repository.dart';
 import 'package:angel_messages/features/notifications/application/notification_planner.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:angel_messages/features/notifications/data/settings_repository.dart';
+import 'package:angel_messages/features/notifications/domain/message_times.dart';
 import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -35,7 +39,11 @@ void main() {
       tz.TZDateTime.from(n.at, app.location).toString().substring(11, 16),
   };
 
-  for (final schedule in NotificationSchedule.values) {
+  for (final schedule in [
+    NotificationSchedule.angelTimes,
+    NotificationSchedule.hourly,
+    NotificationSchedule.both,
+  ]) {
     test('fills the queue for ${schedule.name}', () async {
       await choose(schedule);
       await planner.refill();
@@ -150,5 +158,103 @@ void main() {
     app.location = location;
     await planner.refill();
     expect(queue(), hasLength(60));
+  });
+
+  group('with Plus', () {
+    const early = (hour: 3, minute: 33);
+    const late = (hour: 22, minute: 30);
+    late SettingsRepository settings;
+
+    setUp(() async {
+      settings = app.container.read(settingsRepositoryProvider);
+      await settings.setPlusOwned(true);
+    });
+
+    test('custom times and quiet hours replace the queue', () async {
+      await planner.refill();
+      await settings.changeCustomTimes(add: early);
+      await planner.refill();
+      expect(localTimes(), hasLength(9));
+      expect(localTimes(), contains('03:33'));
+
+      await settings.setQuietHours(
+        const QuietHours(start: (hour: 12, minute: 12), end: early),
+      );
+      await planner.refill();
+      expect(localTimes(), {'03:33', '11:11'});
+
+      await settings.setSchedule(.none);
+      await planner.refill();
+      expect(localTimes(), {'03:33'});
+
+      await settings.changeCustomTimes(
+        remove: early,
+        add: (hour: 4, minute: 44),
+      );
+      await planner.refill();
+      expect(localTimes(), {'04:44'});
+      expect(queue(), hasLength(60));
+      expect(app.gateway.maxPendingSeen, lessThanOrEqualTo(60));
+    });
+
+    test('custom times keep their local time in a new time zone', () async {
+      await settings.changeCustomTimes(add: early);
+      await settings.setSchedule(.none);
+      await planner.refill();
+      app.location = tz.getLocation('America/New_York');
+      await planner.refill();
+      expect(localTimes(), {'03:33'});
+      expect(queue(), hasLength(60));
+    });
+
+    test('no times at all empties the queue', () async {
+      await planner.refill();
+      // Can't be saved this way, but the planner must not depend on that.
+      await app.db
+          .update(app.db.appSettings)
+          .write(const AppSettingsCompanion(schedule: Value(.none)));
+      await planner.refill();
+      expect(queue(), isEmpty);
+      expect(await planner.nextSlot(), isNull);
+
+      await settings.changeCustomTimes(add: early);
+      await planner.refill();
+      expect(queue(), hasLength(60));
+    });
+
+    test('a choice that leaves no times is not saved', () async {
+      final refused = throwsA(isA<NoMessageTimesException>());
+      await expectLater(settings.setSchedule(.none), refused);
+      await settings.changeCustomTimes(add: late);
+      await settings.setSchedule(.none);
+      await expectLater(settings.changeCustomTimes(remove: late), refused);
+      const night = QuietHours(
+        start: (hour: 22, minute: 0),
+        end: (hour: 7, minute: 0),
+      );
+      await expectLater(settings.setQuietHours(night), refused);
+
+      final saved = await settings.load();
+      expect(saved.schedule, NotificationSchedule.none);
+      expect(saved.customTimes, [late]);
+      expect(saved.quietHours, isNull);
+    });
+
+    test('duplicates are ignored', () async {
+      await settings.changeCustomTimes(add: late);
+      await settings.changeCustomTimes(add: early);
+      await settings.changeCustomTimes(add: late);
+      expect((await settings.load()).customTimes, [early, late]);
+      await settings.changeCustomTimes(remove: early, add: late);
+      expect((await settings.load()).customTimes, [late]);
+    });
+  });
+
+  test('without Plus, a free schedule has to stay on', () async {
+    final settings = app.container.read(settingsRepositoryProvider);
+    await expectLater(
+      settings.setSchedule(.none),
+      throwsA(isA<NoMessageTimesException>()),
+    );
   });
 }

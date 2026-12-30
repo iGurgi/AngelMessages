@@ -90,13 +90,6 @@ class _Included extends StatelessWidget {
               style: theme.textTheme.bodyLarge,
               textAlign: .center,
             ),
-            if (plusFeatures.isEmpty)
-              Text(
-                'No extras are ready yet. They will be listed here as they '
-                'are added.',
-                style: theme.textTheme.bodyLarge,
-                textAlign: .center,
-              ),
             for (final feature in plusFeatures)
               ListTile(
                 contentPadding: EdgeInsets.zero,

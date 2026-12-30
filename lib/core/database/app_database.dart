@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:sqlite3/common.dart';
 
 import '../../features/messages/domain/message_theme.dart';
+import '../../features/notifications/domain/message_times.dart';
 import '../../features/notifications/domain/notification_schedule.dart';
 import '../../features/notifications/domain/theme_choice.dart';
 
@@ -65,8 +66,50 @@ class AppSettings extends Table {
   /// Whether Angel Messages Plus was bought. Added in schema version 5.
   BoolColumn get plusOwned => boolean().withDefault(const Constant(false))();
 
+  /// The user's own message times, such as `03:33,16:44`. Added in schema
+  /// version 6.
+  TextColumn get customTimes =>
+      text().map(const _TimesConverter()).withDefault(const Constant(''))();
+
+  /// Such as `22:00,07:00`, or null if they are off. Added in schema version 6.
+  TextColumn get quietHours =>
+      text().map(const _QuietHoursConverter()).nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+class _TimesConverter extends TypeConverter<List<TimeOfDaySlot>, String> {
+  const _TimesConverter();
+
+  @override
+  List<TimeOfDaySlot> fromSql(String fromDb) => [
+    if (fromDb.isNotEmpty)
+      for (final time in fromDb.split(','))
+        if (time.split(':') case [final hour, final minute])
+          (hour: int.parse(hour), minute: int.parse(minute)),
+  ];
+
+  @override
+  String toSql(List<TimeOfDaySlot> value) => [
+    for (final (:hour, :minute) in value)
+      '${'$hour'.padLeft(2, '0')}:${'$minute'.padLeft(2, '0')}',
+  ].join(',');
+}
+
+class _QuietHoursConverter extends TypeConverter<QuietHours, String> {
+  const _QuietHoursConverter();
+
+  static const _times = _TimesConverter();
+
+  @override
+  QuietHours fromSql(String fromDb) {
+    final [start, end] = _times.fromSql(fromDb);
+    return QuietHours(start: start, end: end);
+  }
+
+  @override
+  String toSql(QuietHours value) => _times.toSql([value.start, value.end]);
 }
 
 @DriftDatabase(tables: [Messages, PlannedSlots, AppSettings])
@@ -87,7 +130,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +143,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) await _addColumn(m, messages, messages.theme);
       if (from < 4) await _addColumn(m, messages, messages.favoritedAt);
       if (from < 5) await _addColumn(m, appSettings, appSettings.plusOwned);
+      if (from < 6) {
+        await _addColumn(m, appSettings, appSettings.customTimes);
+        await _addColumn(m, appSettings, appSettings.quietHours);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

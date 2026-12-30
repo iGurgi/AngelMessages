@@ -7,6 +7,8 @@ import '../../../core/time/clock.dart';
 import '../../messages/application/favorites.dart';
 import '../../messages/application/message_providers.dart';
 import '../../messages/domain/message_sync_result.dart';
+import '../data/settings_repository.dart';
+import '../domain/message_times.dart';
 import '../domain/notification_schedule.dart';
 import '../domain/theme_choice.dart';
 import 'notification_providers.dart';
@@ -92,9 +94,27 @@ class AppRefresher extends _$AppRefresher {
     _nextSlotTimer = Timer(delay, () => unawaited(refresh()));
   }
 
-  Future<void> setSchedule(NotificationSchedule schedule) async {
-    await ref.read(settingsRepositoryProvider).setSchedule(schedule);
-    if (ref.mounted) await refresh();
+  /// Like the other changes to message times, throws a
+  /// [NoMessageTimesException] if none would be left.
+  Future<void> setSchedule(NotificationSchedule schedule) =>
+      _changeTimes((settings) => settings.setSchedule(schedule));
+
+  Future<void> changeCustomTimes({TimeOfDaySlot? remove, TimeOfDaySlot? add}) =>
+      _changeTimes(
+        (settings) => settings.changeCustomTimes(remove: remove, add: add),
+      );
+
+  Future<void> setQuietHours(QuietHours? quietHours) =>
+      _changeTimes((settings) => settings.setQuietHours(quietHours));
+
+  Future<void> _changeTimes(
+    Future<void> Function(SettingsRepository settings) save,
+  ) async {
+    await save(ref.read(settingsRepositoryProvider));
+    if (!ref.mounted) return;
+    // Shows the choice right away, because refilling the queue takes a moment.
+    ref.invalidate(settingsProvider);
+    await refresh();
   }
 
   /// Leaves the notification queue alone, because it does not depend on the

@@ -9,12 +9,14 @@ import '../../messages/application/message_providers.dart';
 import '../../messages/domain/message_sync_result.dart';
 import '../application/app_refresher.dart';
 import '../application/notification_providers.dart';
+import '../domain/message_times.dart';
 import '../domain/notification_schedule.dart';
 import '../domain/theme_choice.dart';
 import 'enable_notifications.dart';
+import 'plus_time_settings.dart';
 
-/// The schedule choice, the notification status, the check for new messages, the
-/// theme choice and the way to Plus.
+/// The schedule choice, the user's own times and quiet hours, the notification
+/// status, the check for new messages, the theme choice and the way to Plus.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -29,6 +31,8 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const _Heading('When messages arrive'),
           const _SectionCard(child: _SchedulePicker()),
+          const SizedBox(height: 8),
+          const _SectionCard(child: PlusTimeSettings()),
           const _Heading('Notifications'),
           const _SectionCard(child: _StatusTiles()),
           // Without an address there is nothing to download.
@@ -45,10 +49,6 @@ class SettingsScreen extends ConsumerWidget {
     ),
   );
 }
-
-const _notSaved = SnackBar(
-  content: Text('Your choice could not be saved. Please try again.'),
-);
 
 class _SectionCard extends StatelessWidget {
   const _SectionCard({required this.child});
@@ -97,7 +97,11 @@ class _SchedulePickerState extends ConsumerState<_SchedulePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final stored = ref.watch(settingsProvider).value?.schedule;
+    // Without Plus, a stored choice may no longer apply.
+    ref.listen(settingsProvider.select((s) => s.value?.plusOwned), (_, _) {
+      setState(() => _picked = null);
+    });
+    final stored = ref.watch(settingsProvider).value?.activeSchedule;
     final selected = _picked ?? stored;
     String format(TimeOfDaySlot time) =>
         TimeOfDay(hour: time.hour, minute: time.minute).format(context);
@@ -152,36 +156,22 @@ class _SchedulePickerState extends ConsumerState<_SchedulePicker> {
   }) async {
     // Still loading.
     if (current == null) return;
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     final schedule = current.withOption(option, on: on);
-    if (schedule == null) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Keep at least one schedule on. To stop messages, turn off '
-            'notifications.',
-          ),
-        ),
-      );
-      return;
-    }
     setState(() => _picked = schedule);
-    try {
-      await ref.read(appRefresherProvider.notifier).setSchedule(schedule);
-    } on Object catch (error, stackTrace) {
-      developer.log(
-        'Could not save the schedule',
-        name: 'notifications',
-        level: 1000,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      if (!mounted) return;
-      // Not saved, so show the stored choice again.
-      setState(() => _picked = null);
-      messenger.showSnackBar(_notSaved);
-    }
+    final saved = await saveMessageTimes(
+      context,
+      () => ref.read(appRefresherProvider.notifier).setSchedule(schedule),
+      noTimesLeft: _noTimesLeft(),
+    );
+    // Not saved, so show the stored choice again.
+    if (!saved && mounted) setState(() => _picked = null);
   }
+
+  String _noTimesLeft() => ref.read(settingsProvider).value?.plusOwned ?? false
+      ? 'Keep at least one schedule or time on, outside your quiet hours. To '
+            'stop messages, turn off notifications.'
+      : 'Keep at least one schedule on. To stop messages, turn off '
+            'notifications.';
 }
 
 /// The outline of a selected option. It always takes up space, so selecting an
@@ -315,7 +305,7 @@ class _ThemePicker extends ConsumerWidget {
         stackTrace: stackTrace,
       );
       if (!context.mounted) return;
-      messenger.showSnackBar(_notSaved);
+      messenger.showSnackBar(notSavedSnackBar);
     }
   }
 }

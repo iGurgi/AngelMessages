@@ -8,9 +8,13 @@ button sends a message's text through any app on the phone. The heart saves a
 message to Favorites, which are free, unlimited and stored only on the device.
 
 Angel Messages Plus is a one-time purchase that unlocks extras. Everything the
-app offered before Plus stays free. No extras are built yet; `plusFeatures` in
-`lib/features/plus/domain/plus_feature.dart` lists them on the Plus screen, and
-should only name ones that are.
+app offered before Plus stays free. `plusFeatures` in
+`lib/features/plus/domain/plus_feature.dart` lists the extras on the Plus screen,
+and should only name ones that are built:
+
+- **Your own times and quiet hours:** add message times such as 3:33 or 4:44, with
+  or without the free schedules, and set a daily period without messages. If Plus
+  is refunded, these choices are kept but not used.
 
 ## Development
 

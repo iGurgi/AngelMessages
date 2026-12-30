@@ -8,6 +8,7 @@ import '../../messages/data/message_repository.dart';
 import '../../messages/domain/message_picker.dart';
 import '../data/notification_gateway.dart';
 import '../data/settings_repository.dart';
+import '../domain/message_times.dart';
 import '../domain/scheduled_notification.dart';
 
 /// Assigns messages to upcoming notification times and keeps the operating
@@ -69,8 +70,8 @@ class NotificationPlanner {
   }
 
   Future<void> _plan(tz.Location location, String? currentId) async {
-    final schedule = (await _settings.load()).schedule;
-    final times = schedule.upcoming(
+    final times = upcomingTimes(
+      (await _settings.load()).messageTimes,
       now: _clock(),
       location: location,
       count: maxPending,

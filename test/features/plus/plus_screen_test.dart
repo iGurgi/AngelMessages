@@ -46,7 +46,7 @@ void main() {
 
   testWidgets('buying unlocks Plus', (tester) async {
     final app = await show(tester);
-    expect(find.textContaining('No extras are ready yet'), findsOneWidget);
+    expect(find.text('Your own times and quiet hours'), findsOneWidget);
     await tester.tap(find.text(buy));
     await tester.pumpAndSettle();
     expect(find.text(unlocked), findsNothing);

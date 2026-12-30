@@ -1,3 +1,4 @@
+import 'message_times.dart';
 import 'notification_schedule.dart';
 import 'theme_choice.dart';
 
@@ -10,9 +11,19 @@ class UserSettings {
     required this.permissionRequested,
     required this.promptDismissed,
     required this.plusOwned,
+    this.customTimes = const [],
+    this.quietHours,
   });
 
+  /// The stored choice. Use [activeSchedule] for the one that applies.
   final NotificationSchedule schedule;
+
+  /// Times added with Plus, in order. Kept but not used without Plus.
+  final List<TimeOfDaySlot> customTimes;
+
+  /// Set with Plus. Kept but not used without Plus.
+  final QuietHours? quietHours;
+
   final ThemeChoice theme;
   final DateTime? lastSyncedAt;
 
@@ -24,4 +35,17 @@ class UserSettings {
 
   /// Whether Angel Messages Plus is unlocked. Works offline.
   final bool plusOwned;
+
+  /// The free schedule in use. Only Plus owners can have none.
+  NotificationSchedule get activeSchedule =>
+      schedule == .none && !plusOwned ? .angelTimes : schedule;
+
+  /// The daily times messages arrive, in order and without duplicates.
+  List<TimeOfDaySlot> get messageTimes {
+    if (!plusOwned) return activeSchedule.times;
+    return [
+      for (final time in sortedTimes([...schedule.times, ...customTimes]))
+        if (!(quietHours?.contains(time) ?? false)) time,
+    ];
+  }
 }

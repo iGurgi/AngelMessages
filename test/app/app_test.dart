@@ -1,6 +1,7 @@
 import 'package:angel_messages/app/app.dart';
 import 'package:angel_messages/app/router.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
+import 'package:angel_messages/features/notifications/application/app_refresher.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/plus/domain/store_purchase.dart';
 import 'package:flutter/rendering.dart';
@@ -160,6 +161,57 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
+    await stop(tester, app);
+  });
+
+  testWidgets('without Plus, custom times and quiet hours open Plus', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    await goTo(tester, app, settingsLocation);
+    for (final title in ['Your own times', 'Quiet hours']) {
+      await tester.scrollUntilVisible(find.text(title), 100);
+      await tester.ensureVisible(find.text(title));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(find.text('Buy for €4.99'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+    }
+    await stop(tester, app);
+  });
+
+  testWidgets('a refund brings back the free schedule', (tester) async {
+    final app = await start(tester);
+    final settings = app.container.read(settingsRepositoryProvider);
+    Set<int> minutes() => {for (final n in app.gateway.queue) n.at.minute};
+    app.store.report(const StorePurchase(.owned));
+    await tester.pumpAndSettle();
+    await goTo(tester, app, settingsLocation);
+    final refresher = app.container.read(appRefresherProvider.notifier);
+    await refresher.changeCustomTimes(add: (hour: 3, minute: 33));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Angel times'));
+    await tester.pumpAndSettle();
+    expect(minutes(), {33});
+
+    app.store.known = [const StorePurchase(.refunded)];
+    app.store.report(const StorePurchase(.refunded));
+    await tester.pumpAndSettle();
+    expect(minutes(), {11, 12, 22, 33, 44, 55});
+    final tile = find.ancestor(
+      of: find.text('Angel times'),
+      matching: find.byType(CheckboxListTile),
+    );
+    expect(tester.widget<CheckboxListTile>(tile).value, isTrue);
+    expect((await settings.load()).customTimes, hasLength(1));
+
+    // Buying Plus again brings the custom choices back.
+    app.store.report(const StorePurchase(.owned));
+    await tester.pumpAndSettle();
+    expect(minutes(), {33});
     await stop(tester, app);
   });
 

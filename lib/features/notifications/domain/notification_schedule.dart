@@ -1,8 +1,7 @@
-import 'package:timezone/timezone.dart' as tz;
+import 'message_times.dart';
 
-typedef TimeOfDaySlot = ({int hour, int minute});
-
-/// The schedules a user can choose from.
+/// The free schedules a user can choose from. The names are stored in the
+/// database.
 enum NotificationSchedule {
   angelTimes([
     (hour: 11, minute: 11),
@@ -57,56 +56,29 @@ enum NotificationSchedule {
     (hour: 21, minute: 0),
     (hour: 22, minute: 0),
     (hour: 22, minute: 22),
-  ]);
+  ]),
+
+  /// Neither, for Plus owners who only use their own times.
+  none([]);
 
   const NotificationSchedule(this.times);
 
   /// Local times of day, in order.
   final List<TimeOfDaySlot> times;
 
-  /// Whether this schedule has the times of [other].
-  bool includes(NotificationSchedule other) => this == other || this == both;
+  /// Whether this schedule has the times of [option], either [angelTimes] or
+  /// [hourly].
+  bool includes(NotificationSchedule option) => this == option || this == both;
 
   /// This schedule with [option], either [angelTimes] or [hourly], turned on or
-  /// off. Null if that would leave no schedule on.
-  NotificationSchedule? withOption(
+  /// off.
+  NotificationSchedule withOption(
     NotificationSchedule option, {
     required bool on,
   }) {
     if (includes(option) == on) return this;
-    if (on) return both;
-    if (this != both) return null;
+    if (on) return this == none ? option : both;
+    if (this != both) return none;
     return option == angelTimes ? hourly : angelTimes;
-  }
-
-  /// The next [count] times after [now] in [location], as UTC instants.
-  List<DateTime> upcoming({
-    required DateTime now,
-    required tz.Location location,
-    required int count,
-  }) {
-    final today = tz.TZDateTime.from(now, location);
-    final result = <DateTime>[];
-    for (var day = 0; result.length < count; day++) {
-      for (final time in times) {
-        final at = tz.TZDateTime(
-          location,
-          today.year,
-          today.month,
-          today.day + day,
-          time.hour,
-          time.minute,
-        );
-        if (at.isAfter(now) && result.length < count) {
-          result.add(
-            DateTime.fromMillisecondsSinceEpoch(
-              at.millisecondsSinceEpoch,
-              isUtc: true,
-            ),
-          );
-        }
-      }
-    }
-    return result;
   }
 }
