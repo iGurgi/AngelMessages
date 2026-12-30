@@ -5,6 +5,7 @@ import 'package:angel_messages/features/messages/application/message_providers.d
 import 'package:angel_messages/features/messages/data/message_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../support/fakes.dart';
 
@@ -90,9 +91,7 @@ void main() {
     AppDatabase open() => AppDatabase(
       NativeDatabase.createInBackground(
         File('${dir.path}/db'),
-        setup: (db) => db
-          ..execute('PRAGMA busy_timeout = 5000')
-          ..execute('PRAGMA journal_mode = WAL'),
+        setup: configureConnection,
       ),
     );
     final one = TestApp(database: open());
@@ -109,5 +108,35 @@ void main() {
     expect([
       for (final s in await first.shownStates()) s.count,
     ], everyElement(1));
+  });
+
+  test('a write waits for a connection that holds the lock', () async {
+    final dir = Directory.systemTemp.createTempSync('angel_messages');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/db');
+    final waiting = TestApp(
+      database: AppDatabase(
+        NativeDatabase.createInBackground(file, setup: configureConnection),
+      ),
+    );
+    addTearDown(waiting.close);
+    final repository = waiting.container.read(messageRepositoryProvider);
+    await repository.saveMessages([testMessage('a')]);
+
+    final holder = sqlite3.open(file.path);
+    addTearDown(holder.close);
+    holder.execute('BEGIN IMMEDIATE');
+    var released = false;
+    final write = repository.open('a').then((_) => released);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    released = true;
+    holder.execute('COMMIT');
+
+    expect(
+      await write,
+      isTrue,
+      reason: 'the write finished before the release',
+    );
+    expect((await repository.shownStates()).single.count, 1);
   });
 }
