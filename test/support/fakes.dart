@@ -17,7 +17,7 @@ import 'package:angel_messages/features/notifications/data/notification_gateway.
 import 'package:angel_messages/features/notifications/domain/notification_status.dart';
 import 'package:angel_messages/features/notifications/domain/scheduled_notification.dart';
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -171,5 +171,11 @@ class TestApp {
 
 AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  return AppDatabase(NativeDatabase.memory());
+  return AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      // The default uses timers, which never fire once a widget test has ended.
+      closeStreamsSynchronously: true,
+    ),
+  );
 }

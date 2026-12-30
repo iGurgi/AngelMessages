@@ -80,6 +80,7 @@ void main() {
         final messages = app.container.read(messageRepositoryProvider);
         await messages.saveMessages([testMessage('a')]);
         await messages.open('a');
+        await messages.saveFavorite('a', app.now);
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: app.container,
@@ -89,6 +90,7 @@ void main() {
         for (final (location, title) in [
           (todayLocation, 'Angel Messages'),
           (locationForMessage('a'), 'Message'),
+          (favoritesLocation, 'Favorites'),
           (settingsLocation, 'Settings'),
         ]) {
           app.container.read(routerProvider).go(location);

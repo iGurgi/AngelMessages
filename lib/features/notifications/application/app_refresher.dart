@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
+import '../../messages/application/favorites.dart';
 import '../../messages/application/message_providers.dart';
 import '../../messages/domain/message_sync_result.dart';
 import '../domain/notification_schedule.dart';
@@ -58,6 +59,9 @@ class AppRefresher extends _$AppRefresher {
     if (!ref.mounted) return;
     ref
       ..invalidate(currentMessageProvider)
+      // The background task may have corrected their text.
+      ..invalidate(favoritesProvider)
+      ..invalidate(favoriteMessageProvider)
       ..invalidate(notificationStatusProvider)
       ..invalidate(settingsProvider);
 

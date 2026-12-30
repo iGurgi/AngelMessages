@@ -25,6 +25,10 @@ class Messages extends Table {
   /// Added in schema version 3.
   TextColumn get theme => textEnum<MessageTheme>().nullable()();
 
+  /// When the user saved the message as a favorite, or null if it isn't one.
+  /// Added in schema version 4.
+  DateTimeColumn get favoritedAt => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -80,7 +84,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +95,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, _) async {
       if (from < 2) await _addColumn(m, appSettings, appSettings.theme);
       if (from < 3) await _addColumn(m, messages, messages.theme);
+      if (from < 4) await _addColumn(m, messages, messages.favoritedAt);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

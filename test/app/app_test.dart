@@ -206,9 +206,18 @@ void main() {
     for (final location in [
       todayLocation,
       locationForMessage('a'),
+      favoritesLocation,
       settingsLocation,
     ]) {
       await goTo(tester, app, location);
+      expect(tester.takeException(), isNull);
+    }
+    await app.container
+        .read(messageRepositoryProvider)
+        .saveFavorite('a', app.now);
+    for (final location in [favoritesLocation, locationForFavorite('a')]) {
+      await goTo(tester, app, location);
+      expect(find.byTooltip('Remove from favorites'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
     await goTo(tester, app, todayLocation);
@@ -219,6 +228,10 @@ void main() {
     expect(
       tester.getRect(find.text('Angel Messages')).right,
       lessThanOrEqualTo(tester.getRect(find.byTooltip('Share message')).left),
+    );
+    expect(
+      tester.getRect(find.text('Angel Messages')).left,
+      greaterThanOrEqualTo(tester.getRect(find.byTooltip('Favorites')).right),
     );
     await stop(tester, app);
   });

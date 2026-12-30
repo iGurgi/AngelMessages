@@ -68,3 +68,8 @@ Future<Message?> currentMessage(Ref ref) =>
 @riverpod
 Future<Message?> openedMessage(Ref ref, String id) =>
     ref.watch(messageRepositoryProvider).open(id);
+
+/// Reads a favorite to show it in full, without marking it as shown.
+@riverpod
+Future<Message?> favoriteMessage(Ref ref, String id) =>
+    ref.watch(messageRepositoryProvider).find(id);

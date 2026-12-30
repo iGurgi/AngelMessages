@@ -46,7 +46,7 @@ final class AppRefresherProvider extends $NotifierProvider<AppRefresher, void> {
   }
 }
 
-String _$appRefresherHash() => r'c61539ea4691350ecda66a7db16d36a5fb93e444';
+String _$appRefresherHash() => r'0dd1131264f2702986c53fe8d9d753704d5bf90d';
 
 /// Keeps messages, notifications and the screens up to date while the app is
 /// open.
