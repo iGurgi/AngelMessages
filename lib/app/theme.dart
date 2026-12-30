@@ -52,7 +52,7 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: colors,
     textTheme: text,
     extensions: [dark ? SkyColors.night : SkyColors.dawn],
-    // SkyBackground paints behind every screen.
+    // SkyBackground paints behind the message screens.
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarThemeData(
       backgroundColor: Colors.transparent,
@@ -109,7 +109,7 @@ TextTheme _textTheme(TextTheme base) {
   );
 }
 
-/// The colors of the sky behind every screen.
+/// The colors of the sky behind the message screens.
 @immutable
 class SkyColors extends ThemeExtension<SkyColors> {
   const SkyColors({
