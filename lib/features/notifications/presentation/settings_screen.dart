@@ -4,31 +4,39 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../messages/application/message_providers.dart';
+import '../../messages/domain/message_sync_result.dart';
 import '../application/app_refresher.dart';
 import '../application/notification_providers.dart';
 import '../domain/notification_schedule.dart';
 import '../domain/theme_choice.dart';
 import 'enable_notifications.dart';
 
-/// The schedule choice, the notification status and the theme choice.
-class SettingsScreen extends StatelessWidget {
+/// The schedule choice, the notification status, the check for new messages and
+/// the theme choice.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     // Plain instead of the sky, so the settings are easy to read.
     backgroundColor: Theme.of(context).colorScheme.surface,
     appBar: AppBar(title: const Text('Settings')),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: const [
-          _Heading('When messages arrive'),
-          _SectionCard(child: _SchedulePicker()),
-          _Heading('Notifications'),
-          _SectionCard(child: _StatusTiles()),
-          _Heading('Appearance'),
-          _SectionCard(child: _ThemePicker()),
+        children: [
+          const _Heading('When messages arrive'),
+          const _SectionCard(child: _SchedulePicker()),
+          const _Heading('Notifications'),
+          const _SectionCard(child: _StatusTiles()),
+          // Without an address there is nothing to download.
+          if (ref.watch(messageApiProvider) != null) ...const [
+            _Heading('Messages'),
+            _SectionCard(child: _MessageCheckTile()),
+          ],
+          const _Heading('Appearance'),
+          const _SectionCard(child: _ThemePicker()),
         ],
       ),
     ),
@@ -354,4 +362,107 @@ class _StatusTiles extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Downloads new messages when tapped, and shows when that last happened.
+class _MessageCheckTile extends ConsumerStatefulWidget {
+  const _MessageCheckTile();
+
+  @override
+  ConsumerState<_MessageCheckTile> createState() => _MessageCheckTileState();
+}
+
+class _MessageCheckTileState extends ConsumerState<_MessageCheckTile>
+    with AutomaticKeepAliveClientMixin {
+  bool _checking = false;
+
+  /// Scrolling the row away during a check must not lose its result.
+  @override
+  bool get wantKeepAlive => _checking;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final settings = ref.watch(settingsProvider).value;
+    final status = _checking
+        ? 'Checking for new messages…'
+        : settings == null
+        ? null
+        : _lastDownload(settings.lastSyncedAt);
+    return Semantics(
+      // Announces the progress. The snack bar announces the result.
+      liveRegion: _checking,
+      child: ListTile(
+        enabled: !_checking,
+        leading: _checking
+            ? const ExcludeSemantics(
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: Padding(
+                    padding: EdgeInsets.all(2),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            : const Icon(Icons.refresh),
+        title: const Text('Check for new messages'),
+        subtitle: status == null
+            ? null
+            : Text(
+                status,
+                // Not dimmed with the rest of the row, so it is easy to read.
+                style: _checking
+                    ? TextStyle(color: Theme.of(context).colorScheme.onSurface)
+                    : null,
+              ),
+        onTap: _check,
+      ),
+    );
+  }
+
+  String _lastDownload(DateTime? at) {
+    if (at == null) return 'Not downloaded yet';
+    final local = at.toLocal();
+    final date = MaterialLocalizations.of(context).formatShortDate(local);
+    final time = TimeOfDay.fromDateTime(local).format(context);
+    return 'Last downloaded $date at $time';
+  }
+
+  Future<void> _check() async {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    _setChecking(true);
+    MessageSyncResult result;
+    try {
+      result = await ref.read(appRefresherProvider.notifier).checkForMessages();
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Could not check for messages',
+        name: 'message_sync',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      result = const SyncFailed();
+    }
+    if (!mounted) return;
+    _setChecking(false);
+    messenger.showSnackBar(SnackBar(content: Text(_describe(result))));
+  }
+
+  void _setChecking(bool checking) {
+    setState(() => _checking = checking);
+    updateKeepAlive();
+  }
+
+  static String _describe(MessageSyncResult result) => switch (result) {
+    MessagesUpdated(newMessages: 0) ||
+    SyncNotDue() => 'Your messages are up to date.',
+    MessagesUpdated(newMessages: 1) =>
+      "1 new message added. It'll arrive over the coming days.",
+    MessagesUpdated(:final newMessages) =>
+      "$newMessages new messages added. They'll arrive over the coming days.",
+    SyncOffline() => "You're offline. Please try again when you're connected.",
+    SyncNotConfigured() ||
+    SyncFailed() => "Couldn't check for messages. Please try again later.",
+  };
 }

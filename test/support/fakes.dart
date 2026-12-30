@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -103,7 +104,7 @@ class FakeMessageApi implements MessageApi {
     ),
   );
 
-  List<Message> Function() respond;
+  FutureOr<List<Message>> Function() respond;
   int calls = 0;
 
   @override

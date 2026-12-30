@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
 import '../../messages/application/message_providers.dart';
+import '../../messages/domain/message_sync_result.dart';
 import '../domain/notification_schedule.dart';
 import '../domain/theme_choice.dart';
 import 'notification_providers.dart';
@@ -28,8 +29,15 @@ class AppRefresher extends _$AppRefresher {
     if (!ref.mounted) return;
     // The queue is already filled from stored messages, so a slow or missing
     // connection does not hold anything up.
-    final synced = await ref.read(messageSyncServiceProvider).syncIfDue();
-    if (synced && ref.mounted) await refresh();
+    final result = await ref.read(messageSyncServiceProvider).syncIfDue();
+    if (result is MessagesUpdated && ref.mounted) await refresh();
+  }
+
+  /// Downloads messages now, even if the last download was recent.
+  Future<MessageSyncResult> checkForMessages() async {
+    final result = await ref.read(messageSyncServiceProvider).sync();
+    if (result is MessagesUpdated && ref.mounted) await refresh();
+    return result;
   }
 
   /// Marks past slots as shown, refills the queue and updates the screens.

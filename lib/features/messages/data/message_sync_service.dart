@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/time/clock.dart';
 import '../../notifications/data/settings_repository.dart';
+import '../domain/message_sync_result.dart';
 import 'message_api.dart';
 import 'message_repository.dart';
 
@@ -28,29 +29,37 @@ class MessageSyncService {
   final Clock _clock;
   final ErrorLogger _logError;
 
+  Future<MessageSyncResult>? _running;
+
   /// Syncs if the last success was over [interval] ago.
-  Future<bool> syncIfDue() async {
+  Future<MessageSyncResult> syncIfDue() async {
     final last = (await _settings.load()).lastSyncedAt;
     // A last sync in the future means the device clock was changed.
     final age = last == null ? null : _clock().difference(last);
-    if (age != null && !age.isNegative && age <= interval) return false;
+    if (age != null && !age.isNegative && age <= interval) {
+      return const SyncNotDue();
+    }
     return sync();
   }
 
-  /// Returns whether new content was stored. Never throws: the stored messages
-  /// keep working, and the next sync tries again.
-  Future<bool> sync() async {
+  /// Syncs now, or joins the sync that is already running. Never throws: the
+  /// stored messages keep working, and the next sync tries again.
+  Future<MessageSyncResult> sync() =>
+      _running ??= _sync().whenComplete(() => _running = null);
+
+  Future<MessageSyncResult> _sync() async {
     final api = _api;
-    if (api == null) return false;
+    if (api == null) return const SyncNotConfigured();
     try {
       final messages = await api.fetchMessages();
-      await _messages.saveMessages(messages);
+      final newMessages = await _messages.saveMessages(messages);
       await _settings.recordSync(_clock());
-      return true;
+      return MessagesUpdated(newMessages: newMessages);
     } catch (error, stackTrace) {
       // Includes the TypeErrors that generated JSON code throws.
-      if (!_isOffline(error)) _logError(error, stackTrace);
-      return false;
+      if (_isOffline(error)) return const SyncOffline();
+      _logError(error, stackTrace);
+      return const SyncFailed();
     }
   }
 

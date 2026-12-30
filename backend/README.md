@@ -35,7 +35,9 @@ the full new text. Keep that object in the list afterwards.
 1. Once Flutter CI passes on `main`, the "Publish messages" workflow publishes
    the file. This usually takes some minutes.
 2. Each phone downloads the file about once a day, when it is online and the
-   system lets the app run.
+   system lets the app run. To get it sooner, tap "Check for new messages" in
+   the app's Settings. GitHub Pages may serve the older file for several more
+   minutes after publishing.
 3. A new message joins the rotation after the notifications already planned, up
    to 60. With angel times only, that can take about a week. A correction shows
    as soon as the phone has downloaded it.

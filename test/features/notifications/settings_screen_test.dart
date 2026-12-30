@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:ui' show CheckedState;
 
 import 'package:angel_messages/app/theme.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
+import 'package:angel_messages/features/messages/domain/message.dart';
+import 'package:angel_messages/features/notifications/application/app_refresher.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
 import 'package:angel_messages/features/notifications/presentation/settings_screen.dart';
 import 'package:flutter/semantics.dart';
@@ -15,10 +18,11 @@ void main() {
   Future<TestApp> show(
     WidgetTester tester, {
     FakeNotificationGateway? gateway,
+    FakeMessageApi? api,
     bool use24Hour = false,
     double textScale = 1,
   }) async {
-    final app = TestApp(gateway: gateway);
+    final app = TestApp(gateway: gateway, api: api);
     addTearDown(app.close);
     tester.platformDispatcher
       ..alwaysUse24HourFormatTestValue = use24Hour
@@ -283,5 +287,207 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  group('checking for new messages', () {
+    const title = 'Check for new messages';
+    const checking = 'Checking for new messages…';
+    const upToDate = 'Your messages are up to date.';
+    const failed = "Couldn't check for messages. Please try again later.";
+
+    /// Shows Settings with one stored message and brings the row into view.
+    Future<TestApp> showRow(
+      WidgetTester tester,
+      FakeMessageApi api, {
+      double textScale = 1,
+    }) async {
+      final app = await show(tester, api: api, textScale: textScale);
+      // Without a message, filling the queue would wait for the asset bundle.
+      await app.container.read(messageRepositoryProvider).saveMessages([
+        testMessage('a'),
+      ]);
+      await tester.scrollUntilVisible(find.text(title), 100);
+      await tester.ensureVisible(find.text(title));
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    /// Stops the timer that waits for the next planned slot.
+    Future<void> stop(WidgetTester tester, TestApp app) async {
+      await tester.pumpWidget(const SizedBox());
+      app.container.dispose();
+      await tester.pump();
+    }
+
+    String lastDownload(DateTime at) {
+      final local = at.toLocal();
+      const localizations = DefaultMaterialLocalizations();
+      final date = localizations.formatShortDate(local);
+      final time = localizations.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+      return 'Last downloaded $date at $time';
+    }
+
+    testWidgets('is hidden in builds without an address', (tester) async {
+      await show(tester);
+      await tester.scrollUntilVisible(find.text('Dark'), 100);
+      expect(find.text('Messages', skipOffstage: false), findsNothing);
+      expect(find.text(title, skipOffstage: false), findsNothing);
+    });
+
+    for (final (name, respond, message) in [
+      (
+        'two new messages',
+        () => [testMessage('a'), testMessage('b'), testMessage('c')],
+        "2 new messages added. They'll arrive over the coming days.",
+      ),
+      (
+        'one new message',
+        () => [testMessage('b')],
+        "1 new message added. It'll arrive over the coming days.",
+      ),
+      ('nothing new', () => [testMessage('a', title: 'Better')], upToDate),
+      (
+        'no connection',
+        FakeMessageApi.offline().respond,
+        "You're offline. Please try again when you're connected.",
+      ),
+      ('an error', () => throw const FormatException('broken'), failed),
+    ]) {
+      testWidgets('says the result: $name', (tester) async {
+        final app = await showRow(tester, FakeMessageApi(respond));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
+        await stop(tester, app);
+      });
+    }
+
+    testWidgets('shows when messages were last downloaded', (tester) async {
+      final api = FakeMessageApi(() => []);
+      final app = await showRow(tester, api);
+      expect(find.text('Not downloaded yet'), findsOneWidget);
+
+      // An automatic download while Settings is open.
+      final first = app.now;
+      await app.container.read(appRefresherProvider.notifier).onAppOpened();
+      await tester.pumpAndSettle();
+      expect(find.text(lastDownload(first)), findsOneWidget);
+
+      app.now = first.add(const Duration(minutes: 5));
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(api.calls, 2);
+      expect(find.text(lastDownload(app.now)), findsOneWidget);
+
+      final second = app.now;
+      api.respond = () => throw const FormatException('broken');
+      app.now = second.add(const Duration(minutes: 5));
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(find.text(failed), findsOneWidget);
+      expect(find.text(lastDownload(second)), findsOneWidget);
+      await stop(tester, app);
+    });
+
+    testWidgets('shows progress and cannot be tapped twice', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final response = Completer<List<Message>>();
+      final api = FakeMessageApi(() => response.future);
+      final app = await showRow(tester, api);
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(
+          label: '$title\nNot downloaded yet',
+          isButton: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isLiveRegion: false,
+        ),
+      );
+
+      await tester.tap(find.text(title));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(
+          label: '$title\n$checking',
+          isEnabled: false,
+          hasTapAction: false,
+          isLiveRegion: true,
+        ),
+      );
+      await tester.tap(find.text(title));
+      await tester.pump();
+      expect(api.calls, 1);
+
+      response.complete([]);
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.text(upToDate),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.liveRegion ?? false),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(api.calls, 2);
+      await stop(tester, app);
+      semantics.dispose();
+    });
+
+    testWidgets('leaving Settings does not stop it', (tester) async {
+      final response = Completer<List<Message>>();
+      final app = await showRow(tester, FakeMessageApi(() => response.future));
+      await tester.tap(find.text(title));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+
+      response.complete([testMessage('b')]);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final messages = app.container.read(messageRepositoryProvider);
+      expect(await messages.find('b'), isNotNull);
+      await stop(tester, app);
+    });
+
+    testWidgets('fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final response = Completer<List<Message>>();
+      final app = await showRow(
+        tester,
+        FakeMessageApi(() => response.future),
+        textScale: 3,
+      );
+      await tester.tap(find.text(title));
+      await tester.pump();
+      expect(tester.getRect(find.text(checking)).right, lessThan(320));
+
+      // The result still appears after scrolling the row away.
+      await tester.drag(find.byType(ListView), const Offset(0, 5000));
+      await tester.pump();
+      expect(find.text(title), findsNothing);
+      response.complete([testMessage('b'), testMessage('c')]);
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // With text this large, it covers the middle of the list.
+      ScaffoldMessenger.of(tester.element(find.byType(ListView)))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(title), 100);
+      final status = find.textContaining('Last downloaded');
+      expect(tester.getRect(status).right, lessThan(320));
+      expect(tester.takeException(), isNull);
+      await stop(tester, app);
+    });
   });
 }

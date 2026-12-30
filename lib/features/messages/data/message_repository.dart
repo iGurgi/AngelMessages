@@ -33,8 +33,10 @@ class MessageRepository {
   }
 
   /// Adds new messages and updates existing ones, leaving shown counts alone.
-  Future<void> saveMessages(List<Message> messages) {
+  /// Returns how many were new.
+  Future<int> saveMessages(List<Message> messages) {
     return _db.writeTransaction(() async {
+      final countBefore = await _db.messages.count().getSingle();
       final lowest = _db.messages.shownCount.min();
       final row = await (_db.selectOnly(
         _db.messages,
@@ -57,6 +59,7 @@ class MessageRepository {
               onConflict: DoUpdate((_) => content),
             );
       }
+      return await _db.messages.count().getSingle() - countBefore;
     });
   }
 
