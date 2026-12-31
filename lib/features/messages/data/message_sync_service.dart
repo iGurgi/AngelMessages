@@ -58,7 +58,7 @@ class MessageSyncService {
     } catch (error, stackTrace) {
       // Includes the TypeErrors that generated JSON code throws.
       if (_isOffline(error)) return const SyncOffline();
-      _logError(error, stackTrace);
+      if (!_isSlowServer(error)) _logError(error, stackTrace);
       return const SyncFailed();
     }
   }
@@ -67,9 +67,15 @@ class MessageSyncService {
       error is DioException &&
       switch (error.type) {
         DioExceptionType.connectionError ||
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout => true,
+        DioExceptionType.connectionTimeout => true,
+        _ => false,
+      };
+
+  /// Whether the device connected, but the server took too long.
+  static bool _isSlowServer(Object error) =>
+      error is DioException &&
+      switch (error.type) {
+        DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout => true,
         _ => false,
       };
 
