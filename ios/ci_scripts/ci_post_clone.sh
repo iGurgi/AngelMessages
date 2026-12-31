@@ -8,14 +8,20 @@ set -e
 # Message sync needs MESSAGES_API_BASE_URL, set in the Xcode Cloud workflow. The
 # app hides sync when the address is missing or unusable, and the archive log
 # hides it too, so say here what this build gets. The address isn't a secret.
-# Spaces pasted along with it would make it unusable.
-messages_url=$(printf '%s' "${MESSAGES_API_BASE_URL:-}" | tr -d '[:space:]')
+# Spaces pasted around it would make it unusable, so trim them off both ends.
+messages_url="${MESSAGES_API_BASE_URL:-}"
+messages_url="${messages_url#"${messages_url%%[![:space:]]*}"}"
+messages_url="${messages_url%"${messages_url##*[![:space:]]}"}"
 echo "Workflow: ${CI_WORKFLOW:-unknown}, build: ${CI_BUILD_NUMBER:-unknown}"
 case "$messages_url" in
-  https://?*) echo "Message sync is on: $messages_url" ;;
+  *[[:space:]]*)
+    echo "error: MESSAGES_API_BASE_URL must not contain spaces, but is: $messages_url"
+    exit 1
+    ;;
+  https://[!/]*) echo "Message sync is on: $messages_url" ;;
   '') echo "warning: Message sync is off, as MESSAGES_API_BASE_URL is not set" ;;
   *)
-    echo "error: MESSAGES_API_BASE_URL must start with https://, but is: $messages_url"
+    echo "error: MESSAGES_API_BASE_URL must start with https:// and a host, but is: $messages_url"
     exit 1
     ;;
 esac
