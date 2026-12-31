@@ -117,6 +117,20 @@ void main() {
     );
   });
 
+  test('opening a waiting message updates the widgets and Today', () async {
+    await own();
+    await refresh();
+    final today = app.container.listen(currentMessageProvider, (_, _) {});
+    final before = (await app.container.read(currentMessageProvider.future))!;
+    final waiting = ['a', 'b', 'c'].firstWhere((id) => id != before.id);
+    app.now = app.now.add(const Duration(minutes: 1));
+
+    await app.container.read(openedMessageProvider(waiting).future);
+    await pumpEventQueue(times: 500);
+    expect(shownIds().first, waiting);
+    expect(today.read().value!.id, waiting);
+  });
+
   test('without Plus, only an invitation to the Plus screen is sent', () async {
     await refresh();
     final invitation = app.widgets.shown!.single;
