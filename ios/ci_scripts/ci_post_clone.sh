@@ -5,6 +5,21 @@
 
 set -e
 
+# Message sync needs MESSAGES_API_BASE_URL, set in the Xcode Cloud workflow. The
+# app hides sync when the address is missing or unusable, and the archive log
+# hides it too, so say here what this build gets. The address isn't a secret.
+# Spaces pasted along with it would make it unusable.
+messages_url=$(printf '%s' "${MESSAGES_API_BASE_URL:-}" | tr -d '[:space:]')
+echo "Workflow: ${CI_WORKFLOW:-unknown}, build: ${CI_BUILD_NUMBER:-unknown}"
+case "$messages_url" in
+  https://?*) echo "Message sync is on: $messages_url" ;;
+  '') echo "warning: Message sync is off, as MESSAGES_API_BASE_URL is not set" ;;
+  *)
+    echo "error: MESSAGES_API_BASE_URL must start with https://, but is: $messages_url"
+    exit 1
+    ;;
+esac
+
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
 # Keep this version in sync with .github/workflows/flutter-ci.yml.
@@ -22,7 +37,6 @@ fi
 
 # Generates the Xcode config (and runs `pod install` if there is a Podfile)
 # without building. Xcode Cloud does the archive and signing itself.
-# Set MESSAGES_API_BASE_URL in the Xcode Cloud workflow to turn on message sync.
 flutter build ios --config-only --release --no-codesign \
   --build-number="${CI_BUILD_NUMBER:-1}" \
-  --dart-define=MESSAGES_API_BASE_URL="${MESSAGES_API_BASE_URL:-}"
+  --dart-define=MESSAGES_API_BASE_URL="$messages_url"
