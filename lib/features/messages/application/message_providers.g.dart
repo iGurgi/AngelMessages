@@ -271,18 +271,21 @@ final class CurrentMessageProvider
 
 String _$currentMessageHash() => r'551ec8693bceaa84e8d77238cfd9f92a4c218864';
 
-/// Opens a message, which marks it as shown.
+/// Opens a message, which marks it as shown. That can make it the current one,
+/// so Today and the widgets are updated too.
 
 @ProviderFor(openedMessage)
 final openedMessageProvider = OpenedMessageFamily._();
 
-/// Opens a message, which marks it as shown.
+/// Opens a message, which marks it as shown. That can make it the current one,
+/// so Today and the widgets are updated too.
 
 final class OpenedMessageProvider
     extends
         $FunctionalProvider<AsyncValue<Message?>, Message?, FutureOr<Message?>>
     with $FutureModifier<Message?>, $FutureProvider<Message?> {
-  /// Opens a message, which marks it as shown.
+  /// Opens a message, which marks it as shown. That can make it the current one,
+  /// so Today and the widgets are updated too.
   OpenedMessageProvider._({
     required OpenedMessageFamily super.from,
     required String super.argument,
@@ -326,9 +329,10 @@ final class OpenedMessageProvider
   }
 }
 
-String _$openedMessageHash() => r'cb6f940305d7f62c2c5de862e5115decdd510d14';
+String _$openedMessageHash() => r'208a5d0fa63776799fdfc848be6eb44e92f61d7d';
 
-/// Opens a message, which marks it as shown.
+/// Opens a message, which marks it as shown. That can make it the current one,
+/// so Today and the widgets are updated too.
 
 final class OpenedMessageFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Message?>, String> {
@@ -341,7 +345,8 @@ final class OpenedMessageFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Opens a message, which marks it as shown.
+  /// Opens a message, which marks it as shown. That can make it the current one,
+  /// so Today and the widgets are updated too.
 
   OpenedMessageProvider call(String id) =>
       OpenedMessageProvider._(argument: id, from: this);

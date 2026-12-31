@@ -8,17 +8,17 @@ part of 'app_refresher.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Keeps messages, notifications and the screens up to date while the app is
-/// open.
+/// Keeps messages, notifications, widgets and the screens up to date while the
+/// app is open.
 
 @ProviderFor(AppRefresher)
 final appRefresherProvider = AppRefresherProvider._();
 
-/// Keeps messages, notifications and the screens up to date while the app is
-/// open.
+/// Keeps messages, notifications, widgets and the screens up to date while the
+/// app is open.
 final class AppRefresherProvider extends $NotifierProvider<AppRefresher, void> {
-  /// Keeps messages, notifications and the screens up to date while the app is
-  /// open.
+  /// Keeps messages, notifications, widgets and the screens up to date while the
+  /// app is open.
   AppRefresherProvider._()
     : super(
         from: null,
@@ -46,10 +46,10 @@ final class AppRefresherProvider extends $NotifierProvider<AppRefresher, void> {
   }
 }
 
-String _$appRefresherHash() => r'00e55a7b2962ffd4719f6af7605dcb521bb36fc0';
+String _$appRefresherHash() => r'b3f50354aa34544c8204596b8ae357eedcd3bacd';
 
-/// Keeps messages, notifications and the screens up to date while the app is
-/// open.
+/// Keeps messages, notifications, widgets and the screens up to date while the
+/// app is open.
 
 abstract class _$AppRefresher extends $Notifier<void> {
   void build();

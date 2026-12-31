@@ -28,6 +28,12 @@ void main() {
     if (owned) {
       await app.container.read(settingsRepositoryProvider).setPlusOwned(true);
     }
+    if (textScale == 1) {
+      // Tall enough to show the buttons below the features without scrolling.
+      tester.view.physicalSize = const Size(800, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
@@ -47,6 +53,7 @@ void main() {
   testWidgets('buying unlocks Plus', (tester) async {
     final app = await show(tester);
     expect(find.text('Your own times and quiet hours'), findsOneWidget);
+    expect(find.text('Home and lock screen widgets'), findsOneWidget);
     await tester.tap(find.text(buy));
     await tester.pumpAndSettle();
     expect(find.text(unlocked), findsNothing);
@@ -191,7 +198,7 @@ void main() {
       final app = await show(tester, brightness: brightness, textScale: 3);
       app.store.report(const StorePurchase(.pending));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text(restore), 100);
+      await tester.scrollUntilVisible(find.text(restore), 200);
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
