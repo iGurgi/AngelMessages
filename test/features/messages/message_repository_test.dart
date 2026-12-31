@@ -4,9 +4,12 @@ import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_repository.dart';
 import 'package:angel_messages/features/messages/domain/message.dart';
+import 'package:angel_messages/features/messages/domain/message_picker.dart';
 import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show FlutterError;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -79,6 +82,42 @@ void main() {
       expect((await messages.find('starter-03'))!.theme, MessageTheme.joy);
       expect(await counts(), hasLength(2));
     }
+  });
+
+  group('a starter can be read without its theme if', () {
+    Future<void> expectReadable(MessageRepository repository) async {
+      await repository.saveMessages([testMessage('starter-02')]);
+      final opened = (await repository.open('starter-02'))!;
+      expect(opened.id, 'starter-02');
+      expect(opened.theme, isNull);
+      expect(await repository.currentMessage(), opened);
+      expect(await counts(), {'starter-02': 1});
+    }
+
+    test('the bundled messages cannot be loaded', () async {
+      final assets = _BrokenAssets();
+      await expectReadable(
+        MessageRepository(
+          db: app.db,
+          clock: () => app.now,
+          picker: MessagePicker(),
+          assets: assets,
+        ),
+      );
+      expect(assets.loads, 2);
+    });
+
+    test('the theme cannot be saved', () async {
+      await app.db.customStatement(
+        'CREATE TRIGGER fail BEFORE UPDATE OF theme ON messages '
+        "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+      );
+      await expectReadable(messages);
+
+      // The next read tries again.
+      await app.db.customStatement('DROP TRIGGER fail');
+      expect((await messages.open('starter-02'))!.theme, MessageTheme.sky);
+    });
   });
 
   test('an unknown or missing theme does not reject a message', () {
@@ -341,4 +380,21 @@ void main() {
     );
     expect((await repository.shownStates()).single.count, 1);
   });
+}
+
+/// Fails like a bundle without the asset.
+class _BrokenAssets extends AssetBundle {
+  int loads = 0;
+
+  @override
+  Future<ByteData> load(String key) {
+    loads++;
+    throw FlutterError('Unable to load asset: "$key".');
+  }
+
+  @override
+  Future<T> loadStructuredData<T>(
+    String key,
+    Future<T> Function(String value) parser,
+  ) => throw UnimplementedError();
 }
