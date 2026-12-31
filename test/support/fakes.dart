@@ -6,6 +6,9 @@ import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/core/database/database_provider.dart';
 import 'package:angel_messages/core/time/clock.dart';
 import 'package:angel_messages/core/time/device_location.dart';
+import 'package:angel_messages/features/home_widget/application/widget_updater.dart';
+import 'package:angel_messages/features/home_widget/data/widget_gateway.dart';
+import 'package:angel_messages/features/home_widget/domain/widget_message.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/data/message_api.dart';
 import 'package:angel_messages/features/messages/data/message_sharer.dart';
@@ -131,6 +134,24 @@ class FakeMessageSharer implements MessageSharer {
   }
 }
 
+class FakeWidgetGateway implements WidgetGateway {
+  /// What the widgets were told to show, or null if nothing was sent yet.
+  List<WidgetMessage>? shown;
+  bool fails = false;
+
+  @override
+  Future<void> show(List<WidgetMessage> messages) async {
+    if (fails) throw Exception('No widgets');
+    shown = messages;
+  }
+
+  @override
+  Future<WidgetTap?> launchTap() async => null;
+
+  @override
+  Stream<WidgetTap> get taps => const Stream.empty();
+}
+
 class FakeStoreGateway implements StoreGateway {
   final _updates = StreamController<StorePurchase>.broadcast();
 
@@ -196,6 +217,7 @@ class TestApp {
   final MessageApi? api;
   final sharer = FakeMessageSharer();
   final store = FakeStoreGateway();
+  final widgets = FakeWidgetGateway();
   DateTime now;
   late tz.Location location;
 
@@ -207,6 +229,7 @@ class TestApp {
       messageApiProvider.overrideWithValue(api),
       messageSharerProvider.overrideWithValue(sharer),
       storeGatewayProvider.overrideWithValue(store),
+      widgetGatewayProvider.overrideWithValue(widgets),
       messagePickerProvider.overrideWithValue(MessagePicker(Random(1))),
       clockProvider.overrideWithValue(() => now),
       locationResolverProvider.overrideWithValue(() async => location),

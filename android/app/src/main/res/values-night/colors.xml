@@ -5,4 +5,7 @@
     <color name="launch_sky_middle">#FF1A1A4A</color>
     <color name="launch_sky_bottom">#FF38275F</color>
     <color name="launch_symbol">#FFEBCB82</color>
+    <color name="widget_background">#FF12143A</color>
+    <color name="widget_title">#FFF0ECFF</color>
+    <color name="widget_body">#FFCDC6E6</color>
 </resources>

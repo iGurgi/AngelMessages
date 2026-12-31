@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/time/clock.dart';
+import '../../home_widget/application/widget_updater.dart';
 import '../../notifications/application/notification_providers.dart';
 import '../data/message_api.dart';
 import '../data/message_repository.dart';
@@ -64,10 +66,16 @@ MessageSharer messageSharer(Ref ref) => const SystemMessageSharer();
 Future<Message?> currentMessage(Ref ref) =>
     ref.watch(messageRepositoryProvider).currentMessage();
 
-/// Opens a message, which marks it as shown.
+/// Opens a message, which marks it as shown. That can make it the current one,
+/// so Today and the widgets are updated too.
 @riverpod
-Future<Message?> openedMessage(Ref ref, String id) =>
-    ref.watch(messageRepositoryProvider).open(id);
+Future<Message?> openedMessage(Ref ref, String id) async {
+  final widgets = ref.watch(widgetUpdaterProvider);
+  final message = await ref.watch(messageRepositoryProvider).open(id);
+  unawaited(widgets.update());
+  if (ref.mounted) ref.invalidate(currentMessageProvider);
+  return message;
+}
 
 /// Reads a favorite to show it in full, without marking it as shown.
 @riverpod

@@ -83,4 +83,32 @@ void main() {
       });
     }
   });
+
+  test('widgets use the theme colors', () {
+    final swift = File('ios/MessageWidget/MessageWidget.swift')
+        .readAsStringSync();
+    for (final (brightness, folder) in [
+      (Brightness.light, 'values'),
+      (Brightness.dark, 'values-night'),
+    ]) {
+      final theme = buildTheme(brightness);
+      final colors = theme.colorScheme;
+      final android = File('android/app/src/main/res/$folder/colors.xml')
+          .readAsStringSync();
+      for (final (name, color) in [
+        ('widget_background', colors.surface),
+        ('widget_title', colors.onSurface),
+        ('widget_body', colors.onSurfaceVariant),
+      ]) {
+        expect(android, contains('name="$name">#${_hex(color)}<'));
+      }
+      for (final color in [
+        ...theme.extension<SkyColors>()!.gradient,
+        colors.onSurface,
+        colors.onSurfaceVariant,
+      ]) {
+        expect(swift, contains('0x${_hex(color).substring(2)}'));
+      }
+    }
+  });
 }

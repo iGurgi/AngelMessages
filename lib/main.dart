@@ -9,6 +9,8 @@ import 'app/font_license.dart';
 import 'app/router.dart';
 import 'app/startup_theme.dart';
 import 'features/background/application/background_refresh.dart';
+import 'features/home_widget/application/widget_updater.dart';
+import 'features/home_widget/domain/widget_message.dart';
 import 'features/notifications/application/notification_providers.dart';
 import 'features/plus/application/plus_purchases.dart';
 
@@ -21,6 +23,7 @@ Future<void> main() async {
   // Starts listening for purchases, without waiting for the store.
   await _guard('plus', () async => container.read(plusPurchasesProvider));
   await _guard('notifications', () => _connectNotifications(container));
+  await _guard('home_widget', () => _connectWidgets(container));
   final theme = await loadStartupTheme(
     container.read(settingsRepositoryProvider),
   );
@@ -42,6 +45,20 @@ Future<void> _connectNotifications(ProviderContainer container) async {
   if (await gateway.launchNotification() case (:final messageId)) {
     container.read(routerProvider).go(locationForMessage(messageId));
   }
+}
+
+/// Opens what a tapped widget shows, including the tap that launched the app.
+Future<void> _connectWidgets(ProviderContainer container) async {
+  void open(WidgetTap tap) => container
+      .read(routerProvider)
+      .go(
+        tap.messageId == null
+            ? plusLocation
+            : locationForMessage(tap.messageId),
+      );
+  final gateway = container.read(widgetGatewayProvider);
+  gateway.taps.listen(open);
+  if (await gateway.launchTap() case final tap?) open(tap);
 }
 
 Future<void> _guard(String name, Future<void> Function() action) async {

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../home_widget/application/widget_updater.dart';
 import '../../notifications/application/app_refresher.dart';
 import '../../notifications/application/notification_providers.dart';
 import '../data/store_gateway.dart';
@@ -178,11 +179,13 @@ class PlusPurchases extends _$PlusPurchases {
     await settings.setPlusOwned(owned);
     if (!ref.mounted) return;
     ref.invalidate(settingsProvider);
-    // Choices made with Plus start or stop applying.
     if (before.schedule == .none ||
         before.customTimes.isNotEmpty ||
         before.quietHours != null) {
+      // Choices made with Plus start or stop applying. Also updates the widgets.
       unawaited(ref.read(appRefresherProvider.notifier).refresh());
+    } else {
+      unawaited(ref.read(widgetUpdaterProvider).update());
     }
   }
 
