@@ -19,6 +19,9 @@ class _Adapter implements HttpClientAdapter {
   String body = '[]';
   bool offline = false;
 
+  /// The timeout to fail with, if any.
+  DioExceptionType? timeout;
+
   /// Holds back responses until it completes.
   Completer<void>? gate;
   final requests = <Uri>[];
@@ -36,6 +39,9 @@ class _Adapter implements HttpClientAdapter {
         requestOptions: options,
         reason: 'offline',
       );
+    }
+    if (timeout case final type?) {
+      throw DioException(requestOptions: options, type: type);
     }
     return ResponseBody.fromString(
       body,
@@ -171,6 +177,26 @@ void main() {
     adapter.offline = false;
     expect(await sync.syncIfDue(), updated(0));
   });
+
+  test('being unable to connect in time counts as offline', () async {
+    adapter.timeout = DioExceptionType.connectionTimeout;
+    expect(await sync.sync(), isA<SyncOffline>());
+    expect(errors, isEmpty);
+  });
+
+  for (final type in [
+    DioExceptionType.sendTimeout,
+    DioExceptionType.receiveTimeout,
+  ]) {
+    test('a slow server is a silent failure: ${type.name}', () async {
+      adapter.timeout = type;
+      expect(await sync.syncIfDue(), isA<SyncFailed>());
+      await expectUntouched();
+      expect(errors, isEmpty);
+      adapter.timeout = null;
+      expect(await sync.syncIfDue(), updated(0));
+    });
+  }
 
   test('a server error is logged', () async {
     adapter.status = 500;

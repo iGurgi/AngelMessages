@@ -1,7 +1,12 @@
 Please try these in this build:
 
-- Tap the heart below a message to save it. Then tap the heart at the top left of the Today screen to open Favorites, and check that it's there.
-- In Favorites, open a message, remove one, and bring it back with Undo. Close and reopen the app to check that your favorites are kept.
-- Look at the new message cards. Most now show a theme, such as "Joy & gratitude", with its own icon and color. Check that they're easy to read in both light and dark mode.
-- In Settings, under Messages, tap "Check for new messages" and check that it tells you the result. If you don't see this option, it isn't turned on in this build, so please let us know.
-- If you already had the app installed, check that it opens normally after updating and that your earlier settings are still there.
+- In Settings, under Extras, open Angel Messages Plus and unlock it. Purchases in TestFlight builds are free. If you can't unlock it, please tell us what the screen says, and skip the next three steps.
+- In Settings, open Customize and tap "Add your own time" to add a time a few minutes from now. Check that a message arrives then. Try changing and removing times too.
+- Add a time you already have, and check that the app tells you so. You can add up to 10 times.
+- In Customize, turn on Quiet hours and choose a start and an end. Check that no messages arrive between them, including overnight, and that messages arrive again afterwards.
+- If you already had the app installed, check that it opens normally after updating and that your favorites and earlier settings are still there.
+
+If you haven't tried these earlier features yet, please try them too:
+
+- Share a message with the share button at the top of the Today screen. In Settings, under Appearance, switch between Light, Dark and Same as device.
+- In Settings, turn on both Angel times and Every hour, and check that messages arrive for both.

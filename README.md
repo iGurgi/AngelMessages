@@ -12,9 +12,10 @@ app offered before Plus stays free. `plusFeatures` in
 `lib/features/plus/domain/plus_feature.dart` lists the extras on the Plus screen,
 and should only name ones that are built:
 
-- **Your own times and quiet hours:** add message times such as 3:33 or 4:44, with
-  or without the free schedules, and set a daily period without messages, under
-  Customize in Settings. If Plus is refunded, these choices are kept but not used.
+- **Your own times and quiet hours:** add up to 10 message times such as 3:33 or
+  4:44, with or without the free schedules, and set a daily period without
+  messages, under Customize in Settings. If Plus is refunded, these choices are
+  kept but not used.
 - **Home and lock screen widgets:** see the current message on the home screen, and
   on the lock screen of iPhones with iOS 16 or later. A tap opens the message.
 
@@ -70,14 +71,18 @@ On iOS the app and the widget share data through the App Group
 | `main` | Merged, tested work; features may be unfinished | GitHub Actions |
 | `release` | What testers have | Xcode Cloud, then TestFlight |
 
+Pull requests build the Android app only when they change `android/`, the
+dependencies or the CI workflow. Every run on `main` builds it.
+
 Merging to `main` does not send a build to TestFlight. When `main` is ready for
 testers:
 
 1. Update `ios/TestFlight/WhatToTest.en-US.txt` for what changed since `release`
    (`git log origin/release..origin/main`), and merge it to `main`.
 2. Once the newest Flutter CI run on `main` has passed, move `release` up to
-   `main`. Changes to only `.md` files, `docs/` or `ios/TestFlight/` don't start
-   a run, so the newest run may be for an earlier commit:
+   `main`. Changes to only `.md` files, `docs/`, `ios/TestFlight/` or
+   `ios/ci_scripts/` don't start a run, so the newest run may be for an earlier
+   commit:
 
 ```sh
 git fetch origin && git push origin origin/main:release
@@ -102,4 +107,5 @@ Xcode Cloud fills in TestFlight's "What to Test" from
 plain text, without commit titles or PR numbers.
 
 To turn on message sync in these builds, set `MESSAGES_API_BASE_URL` as an
-environment variable in the Xcode Cloud workflow.
+environment variable in the Xcode Cloud workflow. The `ci_post_clone.sh` log of
+each build says whether sync is on and which address it uses.

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
@@ -36,22 +37,34 @@ class MessageRepository {
       parseMessages(jsonDecode(await _assets.loadString(seedAsset)));
 
   /// Gives bundled messages their theme if they were stored by a version of the
-  /// app without themes.
+  /// app without themes. A message can be shown without one, so a failure here
+  /// doesn't keep it from being read.
   Future<void> _addMissingThemes() async {
-    final missing =
-        await (_db.select(_db.messages)
-              ..where((m) => m.id.like('starter-%') & m.theme.isNull())
-              ..limit(1))
-            .get();
-    if (missing.isEmpty) return;
-    final seed = await _loadSeed();
-    await _db.writeTransaction(() async {
-      for (final message in seed) {
-        await (_db.update(_db.messages)
-              ..where((m) => m.id.equals(message.id) & m.theme.isNull()))
-            .write(MessagesCompanion(theme: Value(message.theme)));
-      }
-    });
+    try {
+      final missing =
+          await (_db.select(_db.messages)
+                ..where((m) => m.id.like('starter-%') & m.theme.isNull())
+                ..limit(1))
+              .get();
+      if (missing.isEmpty) return;
+      final seed = await _loadSeed();
+      await _db.writeTransaction(() async {
+        for (final message in seed) {
+          await (_db.update(_db.messages)
+                ..where((m) => m.id.equals(message.id) & m.theme.isNull()))
+              .write(MessagesCompanion(theme: Value(message.theme)));
+        }
+      });
+    } on Object catch (error, stackTrace) {
+      // Also catches errors: a missing asset throws a FlutterError.
+      developer.log(
+        'Could not add missing themes',
+        name: 'messages',
+        level: 1000,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Adds new messages and updates existing ones, leaving shown counts alone.
