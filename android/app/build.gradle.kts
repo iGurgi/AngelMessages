@@ -1,8 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The upload key for Google Play. Never commit this file or the key; see README.md.
+val uploadKeyFile = rootProject.file("key.properties")
+val hasUploadKey = uploadKeyFile.exists()
 
 android {
     namespace = "com.iGurgi.angel_messages"
@@ -28,11 +34,34 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            val uploadKey = Properties().apply { uploadKeyFile.inputStream().use { load(it) } }
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getValue("storeFile"))
+                storePassword = uploadKey.getValue("storePassword") as String
+                keyAlias = uploadKey.getValue("keyAlias") as String
+                keyPassword = uploadKey.getValue("keyPassword") as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, `flutter run --release` still works with the debug key.
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+        }
+    }
+}
+
+// Google Play rejects bundles signed with the debug key, so stop before building one.
+if (!hasUploadKey) {
+    gradle.taskGraph.whenReady {
+        if (hasTask("${project.path}:bundleRelease")) {
+            throw GradleException(
+                "android/key.properties is missing, so this bundle can't be signed for " +
+                    "Google Play. See \"Android builds: Google Play\" in README.md.",
+            )
         }
     }
 }
