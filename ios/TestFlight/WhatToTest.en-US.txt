@@ -5,3 +5,8 @@ Please try these in this build:
 - Add a time you already have, and check that the app tells you so. You can add up to 10 times.
 - In Customize, turn on Quiet hours and choose a start and an end. Check that no messages arrive between them, including overnight, and that messages arrive again afterwards.
 - If you already had the app installed, check that it opens normally after updating and that your favorites and earlier settings are still there.
+
+If you haven't tried these earlier features yet, please try them too:
+
+- Share a message with the share button at the top of the Today screen. In Settings, under Appearance, switch between Light, Dark and Same as device.
+- In Settings, turn on both Angel times and Every hour, and check that messages arrive for both.
