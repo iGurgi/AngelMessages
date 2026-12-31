@@ -1,4 +1,5 @@
 import 'package:angel_messages/core/time/device_location.dart';
+import 'package:angel_messages/features/notifications/domain/message_times.dart';
 import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -15,7 +16,8 @@ void main() {
   ) {
     final location = tz.getLocation(zone);
     return [
-      for (final at in schedule.upcoming(
+      for (final at in upcomingTimes(
+        schedule.times,
         now: now,
         location: location,
         count: count,
@@ -64,8 +66,10 @@ void main() {
           (.hourly, .angelTimes, true, NotificationSchedule.both),
           (.both, .angelTimes, false, NotificationSchedule.hourly),
           (.both, .hourly, false, NotificationSchedule.angelTimes),
-          (.angelTimes, .angelTimes, false, null),
-          (.hourly, .hourly, false, null),
+          (.angelTimes, .angelTimes, false, NotificationSchedule.none),
+          (.hourly, .hourly, false, NotificationSchedule.none),
+          (.none, .angelTimes, true, NotificationSchedule.angelTimes),
+          (.none, .hourly, true, NotificationSchedule.hourly),
           // Already in that state.
           (.hourly, .hourly, true, NotificationSchedule.hourly),
           (.hourly, .angelTimes, false, NotificationSchedule.hourly),
@@ -102,7 +106,8 @@ void main() {
       ('Europe/Berlin', DateTime.utc(2026, 10, 24, 22)),
       ('America/New_York', DateTime.utc(2026, 3, 8, 4)),
     ]) {
-      final times = NotificationSchedule.angelTimes.upcoming(
+      final times = upcomingTimes(
+        NotificationSchedule.angelTimes.times,
         now: now,
         location: tz.getLocation(zone),
         count: 16,
@@ -116,7 +121,8 @@ void main() {
 
   test('works with a fixed offset when the zone is unknown', () {
     final location = fixedOffsetLocation(const Duration(hours: 5, minutes: 30));
-    final next = NotificationSchedule.angelTimes.upcoming(
+    final next = upcomingTimes(
+      NotificationSchedule.angelTimes.times,
       now: DateTime.utc(2026, 6, 1),
       location: location,
       count: 1,

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../notifications/application/app_refresher.dart';
 import '../../notifications/application/notification_providers.dart';
 import '../data/store_gateway.dart';
 import '../domain/plus_status.dart';
@@ -172,9 +173,17 @@ class PlusPurchases extends _$PlusPurchases {
 
   Future<void> _save({required bool owned}) async {
     final settings = ref.read(settingsRepositoryProvider);
-    if ((await settings.load()).plusOwned == owned) return;
+    final before = await settings.load();
+    if (before.plusOwned == owned) return;
     await settings.setPlusOwned(owned);
-    if (ref.mounted) ref.invalidate(settingsProvider);
+    if (!ref.mounted) return;
+    ref.invalidate(settingsProvider);
+    // Choices made with Plus start or stop applying.
+    if (before.schedule == .none ||
+        before.customTimes.isNotEmpty ||
+        before.quietHours != null) {
+      unawaited(ref.read(appRefresherProvider.notifier).refresh());
+    }
   }
 
   Future<void> _confirm(StorePurchase purchase) async {

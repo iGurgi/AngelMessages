@@ -4,6 +4,7 @@ import 'package:angel_messages/core/database/app_database.dart';
 import 'package:angel_messages/features/messages/application/message_providers.dart';
 import 'package:angel_messages/features/messages/domain/message_theme.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:angel_messages/features/notifications/domain/message_times.dart';
 import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
 import 'package:angel_messages/features/notifications/domain/theme_choice.dart';
 import 'package:drift/native.dart';
@@ -83,7 +84,7 @@ void main() {
       isTrue,
     );
     expect(contents(), before);
-    expect(raw.userVersion, 5);
+    expect(raw.userVersion, 6);
     final states = await app.container
         .read(messageRepositoryProvider)
         .shownStates();
@@ -118,7 +119,7 @@ PRAGMA user_version = 2;
     final messages = app.container.read(messageRepositoryProvider);
     expect((await messages.find('a'))!.theme, isNull);
     expect(contents(), before);
-    expect(raw.userVersion, 5);
+    expect(raw.userVersion, 6);
   });
 
   test('updating from version 3 keeps themes and has no favorites', () async {
@@ -136,7 +137,7 @@ PRAGMA user_version = 3;
     final settings = app.container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.dark);
     expect(contents(), before);
-    expect(raw.userVersion, 5);
+    expect(raw.userVersion, 6);
 
     await messages.saveFavorite('a', DateTime.utc(2026));
     final favorites = await messages.watchFavorites().first;
@@ -162,7 +163,7 @@ PRAGMA user_version = 4;
       final messages = app.container.read(messageRepositoryProvider);
       expect((await messages.watchFavorites().first).single.message.id, 'b');
       expect(contents(), before);
-      expect(raw.userVersion, 5);
+      expect(raw.userVersion, 6);
 
       await settings.setPlusOwned(true);
       expect(contents(), before);
@@ -171,6 +172,47 @@ PRAGMA user_version = 4;
       expect((await reopened.load()).plusOwned, isTrue);
     },
   );
+
+  for (final schedule in ['angelTimes', 'hourly', 'both']) {
+    for (final owned in [false, true]) {
+      test('updating from version 5 keeps $schedule, '
+          '${owned ? 'with' : 'without'} Plus', () async {
+        raw.execute('''
+ALTER TABLE app_settings ADD COLUMN "theme" TEXT NOT NULL DEFAULT 'dark';
+ALTER TABLE app_settings ADD COLUMN "plus_owned" INTEGER NOT NULL DEFAULT 0 CHECK ("plus_owned" IN (0, 1));
+ALTER TABLE messages ADD COLUMN "theme" TEXT NULL;
+ALTER TABLE messages ADD COLUMN "favorited_at" INTEGER NULL;
+UPDATE app_settings SET schedule = '$schedule', plus_owned = ${owned ? 1 : 0};
+PRAGMA user_version = 5;
+''');
+        final before = contents();
+        final repository = open().container.read(settingsRepositoryProvider);
+        final settings = await repository.load();
+        expect(settings.schedule.name, schedule);
+        expect(settings.messageTimes, settings.schedule.times);
+        expect(settings.plusOwned, owned);
+        expect(settings.theme, ThemeChoice.dark);
+        expect(settings.customTimes, isEmpty);
+        expect(settings.quietHours, isNull);
+        expect(contents(), before);
+        expect(raw.userVersion, 6);
+
+        const time = (hour: 3, minute: 33);
+        const quiet = QuietHours(
+          start: (hour: 22, minute: 0),
+          end: (hour: 7, minute: 5),
+        );
+        await repository.changeCustomTimes(add: time);
+        await repository.setQuietHours(quiet);
+        // As after a restart, or in the background task.
+        final reopened = await open().container
+            .read(settingsRepositoryProvider)
+            .load();
+        expect(reopened.customTimes, [time]);
+        expect(reopened.quietHours, quiet);
+      });
+    }
+  }
 
   test('the app and the background task can update together', () async {
     final before = contents();
@@ -189,7 +231,7 @@ PRAGMA user_version = 4;
       ThemeChoice.system,
     ]);
     expect(contents(), before);
-    expect(raw.userVersion, 5);
+    expect(raw.userVersion, 6);
   });
 
   test('an update that stopped before saving its version continues', () async {
@@ -197,6 +239,6 @@ PRAGMA user_version = 4;
     raw.userVersion = 1;
     final settings = open().container.read(settingsRepositoryProvider);
     expect((await settings.load()).theme, ThemeChoice.system);
-    expect(raw.userVersion, 5);
+    expect(raw.userVersion, 6);
   });
 }

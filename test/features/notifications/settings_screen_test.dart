@@ -6,6 +6,10 @@ import 'package:angel_messages/features/messages/application/message_providers.d
 import 'package:angel_messages/features/messages/domain/message.dart';
 import 'package:angel_messages/features/notifications/application/app_refresher.dart';
 import 'package:angel_messages/features/notifications/application/notification_providers.dart';
+import 'package:angel_messages/features/notifications/domain/message_times.dart';
+import 'package:angel_messages/features/notifications/domain/notification_schedule.dart';
+import 'package:angel_messages/features/notifications/domain/user_settings.dart';
+import 'package:angel_messages/features/notifications/presentation/customize_screen.dart';
 import 'package:angel_messages/features/notifications/presentation/settings_screen.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +25,7 @@ void main() {
     FakeMessageApi? api,
     bool use24Hour = false,
     double textScale = 1,
+    Widget screen = const SettingsScreen(),
   }) async {
     final app = TestApp(gateway: gateway, api: api);
     addTearDown(app.close);
@@ -31,10 +36,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: app.container,
-        child: MaterialApp(
-          theme: buildTheme(Brightness.light),
-          home: const SettingsScreen(),
-        ),
+        child: MaterialApp(theme: buildTheme(Brightness.light), home: screen),
       ),
     );
     await tester.pumpAndSettle();
@@ -287,6 +289,299 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  group('custom times and quiet hours', () {
+    const early = (hour: 3, minute: 33);
+    const night = QuietHours(
+      start: (hour: 22, minute: 0),
+      end: (hour: 7, minute: 0),
+    );
+
+    /// Shows Customize, or another [screen], to a Plus owner with these choices.
+    Future<TestApp> showOwned(
+      WidgetTester tester, {
+      List<TimeOfDaySlot> times = const [],
+      NotificationSchedule schedule = .angelTimes,
+      QuietHours? quietHours,
+      double textScale = 1,
+      Widget screen = const CustomizeScreen(),
+    }) async {
+      final app = await show(tester, textScale: textScale, screen: screen);
+      await app.container.read(messageRepositoryProvider).saveMessages([
+        testMessage('a'),
+      ]);
+      final settings = app.container.read(settingsRepositoryProvider);
+      await settings.setPlusOwned(true);
+      for (final time in times) {
+        await settings.changeCustomTimes(add: time);
+      }
+      await settings.setSchedule(schedule);
+      await settings.setQuietHours(quietHours);
+      app.container.invalidate(settingsProvider);
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    Future<UserSettings> saved(TestApp app) =>
+        app.container.read(settingsRepositoryProvider).load();
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.scrollUntilVisible(finder, 100);
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    /// Answers the open time picker. The screen uses the 12-hour clock.
+    Future<void> pick(
+      WidgetTester tester,
+      String title,
+      int hour,
+      int minute,
+      String period,
+    ) async {
+      expect(find.text(title), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.first, '$hour');
+      await tester.enterText(fields.last, '$minute'.padLeft(2, '0'));
+      await tester.tap(find.text(period));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Stops the timer that waits for the next planned slot.
+    Future<void> stop(WidgetTester tester, TestApp app) async {
+      await tester.pumpWidget(const SizedBox());
+      app.container.dispose();
+      await tester.pump();
+    }
+
+    testWidgets('are locked without Plus', (tester) async {
+      await show(tester, screen: const CustomizeScreen());
+      for (final text in [
+        'Add times such as 3:33 or 4:44. Included with Plus.',
+        'No messages while you sleep. Included with Plus.',
+      ]) {
+        await tester.scrollUntilVisible(find.text(text), 100);
+      }
+      expect(find.text('Add your own time'), findsNothing);
+      expect(find.byType(SwitchListTile), findsNothing);
+    });
+
+    testWidgets('times can be added, changed and removed', (tester) async {
+      final app = await showOwned(tester);
+      await tap(tester, find.text('Add your own time'));
+      await pick(tester, 'Add a time', 4, 44, 'AM');
+      expect(find.text('4:44 AM'), findsOneWidget);
+      expect((await saved(app)).customTimes, [(hour: 4, minute: 44)]);
+      expect(app.gateway.pending, hasLength(60));
+
+      await tap(tester, find.text('4:44 AM'));
+      await pick(tester, 'Change this time', 3, 33, 'AM');
+      expect(find.text('4:44 AM'), findsNothing);
+      expect((await saved(app)).customTimes, [early]);
+
+      await tap(tester, find.byTooltip('Remove 3:33 AM'));
+      expect(find.text('3:33 AM'), findsNothing);
+      expect((await saved(app)).customTimes, isEmpty);
+      await stop(tester, app);
+    });
+
+    testWidgets('both free schedules can be off with a custom time', (
+      tester,
+    ) async {
+      final app = await showOwned(
+        tester,
+        times: [early],
+        screen: const SettingsScreen(),
+      );
+      await tester.tap(find.text('Angel times'));
+      await tester.pumpAndSettle();
+      expectSelected(tester, angelTimes: false, hourly: false);
+      expect(await stored(app), 'none');
+      await stop(tester, app);
+    });
+
+    testWidgets('the last time stays if both schedules are off', (
+      tester,
+    ) async {
+      final app = await showOwned(tester, times: [early], schedule: .none);
+      await tap(tester, find.byTooltip('Remove 3:33 AM'));
+      expect(
+        find.textContaining('That would leave no times for messages'),
+        findsOneWidget,
+      );
+      expect((await saved(app)).customTimes, [early]);
+      await stop(tester, app);
+    });
+
+    testWidgets('the last schedule stays on if all else is quiet', (
+      tester,
+    ) async {
+      final app = await showOwned(
+        tester,
+        times: [early],
+        quietHours: night,
+        screen: const SettingsScreen(),
+      );
+      await tester.tap(find.text('Angel times'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Keep at least one schedule or time on'),
+        findsOneWidget,
+      );
+      expectSelected(tester, angelTimes: true, hourly: false);
+      expect(await stored(app), 'angelTimes');
+      await stop(tester, app);
+    });
+
+    testWidgets('quiet hours can be turned on, changed and turned off', (
+      tester,
+    ) async {
+      final app = await showOwned(tester);
+      await tap(tester, find.byType(Switch));
+      await pick(tester, 'Quiet hours start', 10, 0, 'PM');
+      await pick(tester, 'Quiet hours end', 7, 0, 'AM');
+      expect((await saved(app)).quietHours, night);
+      expect(find.text('10:00 PM to 7:00 AM'), findsOneWidget);
+
+      await tap(tester, find.text('10:00 PM to 7:00 AM'));
+      await pick(tester, 'Quiet hours start', 9, 0, 'AM');
+      await pick(tester, 'Quiet hours end', 5, 0, 'PM');
+      expect(find.text('9:00 AM to 5:00 PM'), findsOneWidget);
+
+      await tap(tester, find.byType(Switch));
+      expect((await saved(app)).quietHours, isNull);
+      expect(find.text('9:00 AM to 5:00 PM'), findsNothing);
+      await stop(tester, app);
+    });
+
+    testWidgets('quiet hours that cannot be used say why', (tester) async {
+      final app = await showOwned(tester);
+      for (final (end, message) in [
+        (11, 'Those quiet hours would leave no times'),
+        (10, 'Choose a different start and end'),
+      ]) {
+        await tap(tester, find.byType(Switch));
+        await pick(tester, 'Quiet hours start', 10, 0, 'AM');
+        await pick(tester, 'Quiet hours end', end, 0, end == 11 ? 'PM' : 'AM');
+        expect(find.textContaining(message), findsOneWidget);
+        expect((await saved(app)).quietHours, isNull);
+      }
+      await stop(tester, app);
+    });
+
+    testWidgets('cancelling a picker changes nothing', (tester) async {
+      final app = await showOwned(tester);
+      await tap(tester, find.byType(Switch));
+      await pick(tester, 'Quiet hours start', 10, 0, 'PM');
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect((await saved(app)).quietHours, isNull);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await stop(tester, app);
+    });
+
+    testWidgets('a time that cannot be saved says so', (tester) async {
+      final app = await showOwned(tester, times: [early]);
+      await app.db.customStatement(
+        'CREATE TRIGGER fail BEFORE UPDATE OF custom_times ON app_settings '
+        "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+      );
+      await tap(tester, find.byTooltip('Remove 3:33 AM'));
+      expect(
+        find.text('Your choice could not be saved. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('3:33 AM'), findsOneWidget);
+      await stop(tester, app);
+    });
+
+    testWidgets('a time in quiet hours is marked', (tester) async {
+      final app = await showOwned(tester, times: [early], quietHours: night);
+      expect(find.text('Not used during quiet hours'), findsOneWidget);
+      await stop(tester, app);
+    });
+
+    testWidgets('Settings points out that no messages are planned', (
+      tester,
+    ) async {
+      final app = await showOwned(tester, screen: const SettingsScreen());
+      final row = find.text('Your own times and quiet hours');
+      await tester.scrollUntilVisible(row, 100);
+      // Can't be saved this way, but a refund can lead to it.
+      await app.db.customStatement("UPDATE app_settings SET schedule = 'none'");
+      app.container.invalidate(settingsProvider);
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+      expect(
+        find.text('No messages are planned. Tap to change that.'),
+        findsOneWidget,
+      );
+      await stop(tester, app);
+    });
+
+    testWidgets('explain when a free choice left only quiet times', (
+      tester,
+    ) async {
+      final app = await showOwned(
+        tester,
+        schedule: .hourly,
+        quietHours: const QuietHours(
+          start: (hour: 11, minute: 0),
+          end: (hour: 23, minute: 0),
+        ),
+      );
+      final settings = app.container.read(settingsRepositoryProvider);
+      await settings.setPlusOwned(false);
+      await settings.setSchedule(.angelTimes);
+      await settings.setPlusOwned(true);
+      app.container.invalidate(settingsProvider);
+      await tester.pumpAndSettle();
+      expect(find.text('No messages are planned'), findsOneWidget);
+      await tap(tester, find.byType(Switch));
+      expect(find.text('No messages are planned'), findsNothing);
+      await stop(tester, app);
+    });
+
+    testWidgets('fit a small phone with large text and read well', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      final app = await showOwned(
+        tester,
+        times: [early],
+        quietHours: night,
+        textScale: 3,
+      );
+      for (final text in [
+        '3:33 AM',
+        'Add your own time',
+        'Quiet hours',
+        '10:00 PM to 7:00 AM',
+      ]) {
+        await tester.scrollUntilVisible(find.text(text), 100);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.text(text)).right, lessThan(320));
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
+      await tap(tester, find.text('Add your own time'));
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await stop(tester, app);
+    });
   });
 
   group('checking for new messages', () {

@@ -857,6 +857,31 @@ class $AppSettingsTable extends AppSettings
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<
+    List<({int hour, int minute})>,
+    String
+  >
+  customTimes =
+      GeneratedColumn<String>(
+        'custom_times',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      ).withConverter<List<({int hour, int minute})>>(
+        $AppSettingsTable.$convertercustomTimes,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<QuietHours?, String> quietHours =
+      GeneratedColumn<String>(
+        'quiet_hours',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<QuietHours?>($AppSettingsTable.$converterquietHoursn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     schedule,
@@ -865,6 +890,8 @@ class $AppSettingsTable extends AppSettings
     promptDismissed,
     theme,
     plusOwned,
+    customTimes,
+    quietHours,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -955,6 +982,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}plus_owned'],
       )!,
+      customTimes: $AppSettingsTable.$convertercustomTimes.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}custom_times'],
+        )!,
+      ),
+      quietHours: $AppSettingsTable.$converterquietHoursn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}quiet_hours'],
+        ),
+      ),
     );
   }
 
@@ -969,6 +1008,12 @@ class $AppSettingsTable extends AppSettings
   );
   static JsonTypeConverter2<ThemeChoice, String, String> $convertertheme =
       const EnumNameConverter<ThemeChoice>(ThemeChoice.values);
+  static TypeConverter<List<({int hour, int minute})>, String>
+  $convertercustomTimes = const _TimesConverter();
+  static TypeConverter<QuietHours, String> $converterquietHours =
+      const _QuietHoursConverter();
+  static TypeConverter<QuietHours?, String?> $converterquietHoursn =
+      NullAwareTypeConverter.wrap($converterquietHours);
 }
 
 class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
@@ -983,6 +1028,13 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
   /// Whether Angel Messages Plus was bought. Added in schema version 5.
   final bool plusOwned;
+
+  /// The user's own message times, such as `03:33,16:44`. Added in schema
+  /// version 6.
+  final List<({int hour, int minute})> customTimes;
+
+  /// Such as `22:00,07:00`, or null if they are off. Added in schema version 6.
+  final QuietHours? quietHours;
   const AppSettingsRow({
     required this.id,
     required this.schedule,
@@ -991,6 +1043,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.promptDismissed,
     required this.theme,
     required this.plusOwned,
+    required this.customTimes,
+    this.quietHours,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1012,6 +1066,16 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       );
     }
     map['plus_owned'] = Variable<bool>(plusOwned);
+    {
+      map['custom_times'] = Variable<String>(
+        $AppSettingsTable.$convertercustomTimes.toSql(customTimes),
+      );
+    }
+    if (!nullToAbsent || quietHours != null) {
+      map['quiet_hours'] = Variable<String>(
+        $AppSettingsTable.$converterquietHoursn.toSql(quietHours),
+      );
+    }
     return map;
   }
 
@@ -1026,6 +1090,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       promptDismissed: Value(promptDismissed),
       theme: Value(theme),
       plusOwned: Value(plusOwned),
+      customTimes: Value(customTimes),
+      quietHours: quietHours == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quietHours),
     );
   }
 
@@ -1048,6 +1116,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         serializer.fromJson<String>(json['theme']),
       ),
       plusOwned: serializer.fromJson<bool>(json['plusOwned']),
+      customTimes: serializer.fromJson<List<({int hour, int minute})>>(
+        json['customTimes'],
+      ),
+      quietHours: serializer.fromJson<QuietHours?>(json['quietHours']),
     );
   }
   @override
@@ -1065,6 +1137,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         $AppSettingsTable.$convertertheme.toJson(theme),
       ),
       'plusOwned': serializer.toJson<bool>(plusOwned),
+      'customTimes': serializer.toJson<List<({int hour, int minute})>>(
+        customTimes,
+      ),
+      'quietHours': serializer.toJson<QuietHours?>(quietHours),
     };
   }
 
@@ -1076,6 +1152,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     bool? promptDismissed,
     ThemeChoice? theme,
     bool? plusOwned,
+    List<({int hour, int minute})>? customTimes,
+    Value<QuietHours?> quietHours = const Value.absent(),
   }) => AppSettingsRow(
     id: id ?? this.id,
     schedule: schedule ?? this.schedule,
@@ -1084,6 +1162,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     promptDismissed: promptDismissed ?? this.promptDismissed,
     theme: theme ?? this.theme,
     plusOwned: plusOwned ?? this.plusOwned,
+    customTimes: customTimes ?? this.customTimes,
+    quietHours: quietHours.present ? quietHours.value : this.quietHours,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -1100,6 +1180,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           : this.promptDismissed,
       theme: data.theme.present ? data.theme.value : this.theme,
       plusOwned: data.plusOwned.present ? data.plusOwned.value : this.plusOwned,
+      customTimes: data.customTimes.present
+          ? data.customTimes.value
+          : this.customTimes,
+      quietHours: data.quietHours.present
+          ? data.quietHours.value
+          : this.quietHours,
     );
   }
 
@@ -1112,7 +1198,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('permissionRequested: $permissionRequested, ')
           ..write('promptDismissed: $promptDismissed, ')
           ..write('theme: $theme, ')
-          ..write('plusOwned: $plusOwned')
+          ..write('plusOwned: $plusOwned, ')
+          ..write('customTimes: $customTimes, ')
+          ..write('quietHours: $quietHours')
           ..write(')'))
         .toString();
   }
@@ -1126,6 +1214,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     promptDismissed,
     theme,
     plusOwned,
+    customTimes,
+    quietHours,
   );
   @override
   bool operator ==(Object other) =>
@@ -1137,7 +1227,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.permissionRequested == this.permissionRequested &&
           other.promptDismissed == this.promptDismissed &&
           other.theme == this.theme &&
-          other.plusOwned == this.plusOwned);
+          other.plusOwned == this.plusOwned &&
+          other.customTimes == this.customTimes &&
+          other.quietHours == this.quietHours);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -1148,6 +1240,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<bool> promptDismissed;
   final Value<ThemeChoice> theme;
   final Value<bool> plusOwned;
+  final Value<List<({int hour, int minute})>> customTimes;
+  final Value<QuietHours?> quietHours;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.schedule = const Value.absent(),
@@ -1156,6 +1250,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.promptDismissed = const Value.absent(),
     this.theme = const Value.absent(),
     this.plusOwned = const Value.absent(),
+    this.customTimes = const Value.absent(),
+    this.quietHours = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1165,6 +1261,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.promptDismissed = const Value.absent(),
     this.theme = const Value.absent(),
     this.plusOwned = const Value.absent(),
+    this.customTimes = const Value.absent(),
+    this.quietHours = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -1174,6 +1272,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<bool>? promptDismissed,
     Expression<String>? theme,
     Expression<bool>? plusOwned,
+    Expression<String>? customTimes,
+    Expression<String>? quietHours,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1184,6 +1284,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (promptDismissed != null) 'prompt_dismissed': promptDismissed,
       if (theme != null) 'theme': theme,
       if (plusOwned != null) 'plus_owned': plusOwned,
+      if (customTimes != null) 'custom_times': customTimes,
+      if (quietHours != null) 'quiet_hours': quietHours,
     });
   }
 
@@ -1195,6 +1297,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<bool>? promptDismissed,
     Value<ThemeChoice>? theme,
     Value<bool>? plusOwned,
+    Value<List<({int hour, int minute})>>? customTimes,
+    Value<QuietHours?>? quietHours,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -1204,6 +1308,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       promptDismissed: promptDismissed ?? this.promptDismissed,
       theme: theme ?? this.theme,
       plusOwned: plusOwned ?? this.plusOwned,
+      customTimes: customTimes ?? this.customTimes,
+      quietHours: quietHours ?? this.quietHours,
     );
   }
 
@@ -1235,6 +1341,16 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (plusOwned.present) {
       map['plus_owned'] = Variable<bool>(plusOwned.value);
     }
+    if (customTimes.present) {
+      map['custom_times'] = Variable<String>(
+        $AppSettingsTable.$convertercustomTimes.toSql(customTimes.value),
+      );
+    }
+    if (quietHours.present) {
+      map['quiet_hours'] = Variable<String>(
+        $AppSettingsTable.$converterquietHoursn.toSql(quietHours.value),
+      );
+    }
     return map;
   }
 
@@ -1247,7 +1363,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('permissionRequested: $permissionRequested, ')
           ..write('promptDismissed: $promptDismissed, ')
           ..write('theme: $theme, ')
-          ..write('plusOwned: $plusOwned')
+          ..write('plusOwned: $plusOwned, ')
+          ..write('customTimes: $customTimes, ')
+          ..write('quietHours: $quietHours')
           ..write(')'))
         .toString();
   }
@@ -1900,6 +2018,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> promptDismissed,
       Value<ThemeChoice> theme,
       Value<bool> plusOwned,
+      Value<List<({int hour, int minute})>> customTimes,
+      Value<QuietHours?> quietHours,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -1910,6 +2030,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> promptDismissed,
       Value<ThemeChoice> theme,
       Value<bool> plusOwned,
+      Value<List<({int hour, int minute})>> customTimes,
+      Value<QuietHours?> quietHours,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -1961,6 +2083,22 @@ class $$AppSettingsTableFilterComposer
     column: $table.plusOwned,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<
+    List<({int hour, int minute})>,
+    List<({int hour, int minute})>,
+    String
+  >
+  get customTimes => $composableBuilder(
+    column: $table.customTimes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<QuietHours?, QuietHours, String>
+  get quietHours => $composableBuilder(
+    column: $table.quietHours,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -2006,6 +2144,16 @@ class $$AppSettingsTableOrderingComposer
     column: $table.plusOwned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get customTimes => $composableBuilder(
+    column: $table.customTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quietHours => $composableBuilder(
+    column: $table.quietHours,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -2043,6 +2191,18 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get plusOwned =>
       $composableBuilder(column: $table.plusOwned, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<({int hour, int minute})>, String>
+  get customTimes => $composableBuilder(
+    column: $table.customTimes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<QuietHours?, String> get quietHours =>
+      $composableBuilder(
+        column: $table.quietHours,
+        builder: (column) => column,
+      );
 }
 
 class $$AppSettingsTableTableManager
@@ -2083,6 +2243,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> promptDismissed = const Value.absent(),
                 Value<ThemeChoice> theme = const Value.absent(),
                 Value<bool> plusOwned = const Value.absent(),
+                Value<List<({int hour, int minute})>> customTimes =
+                    const Value.absent(),
+                Value<QuietHours?> quietHours = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 schedule: schedule,
@@ -2091,6 +2254,8 @@ class $$AppSettingsTableTableManager
                 promptDismissed: promptDismissed,
                 theme: theme,
                 plusOwned: plusOwned,
+                customTimes: customTimes,
+                quietHours: quietHours,
               ),
           createCompanionCallback:
               ({
@@ -2101,6 +2266,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> promptDismissed = const Value.absent(),
                 Value<ThemeChoice> theme = const Value.absent(),
                 Value<bool> plusOwned = const Value.absent(),
+                Value<List<({int hour, int minute})>> customTimes =
+                    const Value.absent(),
+                Value<QuietHours?> quietHours = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 schedule: schedule,
@@ -2109,6 +2277,8 @@ class $$AppSettingsTableTableManager
                 promptDismissed: promptDismissed,
                 theme: theme,
                 plusOwned: plusOwned,
+                customTimes: customTimes,
+                quietHours: quietHours,
               ),
           withReferenceMapper: (p0) => p0
               .map(
