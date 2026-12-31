@@ -57,14 +57,18 @@ it works offline: read `plusOwned` from `UserSettings`.
 | `main` | Merged, tested work; features may be unfinished | GitHub Actions |
 | `release` | What testers have | Xcode Cloud, then TestFlight |
 
+Pull requests build the Android app only when they change `android/`, the
+dependencies or the CI workflow. Every run on `main` builds it.
+
 Merging to `main` does not send a build to TestFlight. When `main` is ready for
 testers:
 
 1. Update `ios/TestFlight/WhatToTest.en-US.txt` for what changed since `release`
    (`git log origin/release..origin/main`), and merge it to `main`.
 2. Once the newest Flutter CI run on `main` has passed, move `release` up to
-   `main`. Changes to only `.md` files, `docs/` or `ios/TestFlight/` don't start
-   a run, so the newest run may be for an earlier commit:
+   `main`. Changes to only `.md` files, `docs/`, `ios/TestFlight/` or
+   `ios/ci_scripts/` don't start a run, so the newest run may be for an earlier
+   commit:
 
 ```sh
 git fetch origin && git push origin origin/main:release

@@ -10,18 +10,101 @@ on:
       - '**.md'
       - 'docs/**'
       - 'ios/TestFlight/**'
+      - 'ios/ci_scripts/**'
   pull_request:
     branches: [ main ]
     paths-ignore:
       - '**.md'
       - 'docs/**'
       - 'ios/TestFlight/**'
+      - 'ios/ci_scripts/**'
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run for the older one. Runs on main are
+# never cancelled: each gets its own group.
+concurrency:
+  group: flutter-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with ios/ci_scripts/ci_post_clone.sh.
+  FLUTTER_VERSION: '3.50.4'
+
 jobs:
-  build:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+
+    steps:
+      # Checks out the pull request merged into main, so the first parent is main.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # The Android build takes most of the time. Pull requests only need it when
+      # they change the native project, the dependencies or this workflow; the
+      # other jobs catch mistakes in Dart code. Pushes to main always build it.
+      - name: Check whether to build Android
+        id: filter
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            android=true
+          else
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD -- \
+              android pubspec.yaml pubspec.lock .github/workflows/flutter-ci.yml)
+            if [ -n "$files" ]; then android=true; else android=false; fi
+          fi
+          echo "Build Android: $android"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check generated code is up to date
+        run: |
+          dart run build_runner build
+          git add --intent-to-add lib
+          git diff --exit-code -- lib
+
+      - name: Analyze
+        run: flutter analyze
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -37,26 +120,10 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          # Keep in sync with ios/ci_scripts/ci_post_clone.sh.
-          flutter-version: '3.50.4'
-
-      - name: Flutter version
-        run: flutter --version
+          flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Check generated code is up to date
-        run: |
-          dart run build_runner build
-          git add --intent-to-add lib
-          git diff --exit-code -- lib
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Run tests
-        run: flutter test
 
       - name: Build Android (debug)
         run: flutter build apk --debug
