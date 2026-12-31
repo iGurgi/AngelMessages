@@ -109,3 +109,44 @@ plain text, without commit titles or PR numbers.
 To turn on message sync in these builds, set `MESSAGES_API_BASE_URL` as an
 environment variable in the Xcode Cloud workflow. The `ci_post_clone.sh` log of
 each build says whether sync is on and which address it uses.
+
+## Android builds: Google Play
+
+Google Play takes an app bundle signed with an upload key. The key and its
+passwords stay out of git: `android/.gitignore` skips `key.properties`, `*.jks` and
+`*.keystore`.
+
+Set it up once:
+
+1. Create the key outside the repo, and back up the file and its password:
+
+```sh
+keytool -genkeypair -v -keystore ~/angel-messages-upload.jks -storetype PKCS12 \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+2. Create `android/key.properties`. Use the full path to the key, and the same
+   password twice:
+
+```properties
+storeFile=/full/path/to/angel-messages-upload.jks
+storePassword=your-password
+keyAlias=upload
+keyPassword=your-password
+```
+
+3. Use Play App Signing when creating the app in Play Console. Google then keeps the
+   key that signs what users install, and a lost upload key can be replaced.
+
+Then build the bundle, with a higher build number for every upload. Release builds
+need Java 21 or later, because Android's lint check crashes on Java 17. `flutter
+doctor -v` shows which Java is used:
+
+```sh
+flutter build appbundle --release --build-number=2 \
+  --dart-define=MESSAGES_API_BASE_URL=https://api.example.com
+```
+
+The result is `build/app/outputs/bundle/release/app-release.aab`. Without
+`key.properties`, this command stops with an error, while other release builds use
+the debug key and can't be uploaded.
