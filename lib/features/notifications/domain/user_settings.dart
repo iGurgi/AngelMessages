@@ -15,6 +15,11 @@ class UserSettings {
     this.quietHours,
   });
 
+  /// The most times a user can add. With both free schedules, that is 33 a day,
+  /// so a full notification queue lasts well over a day even if the daily
+  /// background refresh is late.
+  static const maxCustomTimes = 10;
+
   /// The stored choice. Use [activeSchedule] for the one that applies.
   final NotificationSchedule schedule;
 
