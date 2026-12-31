@@ -15,6 +15,8 @@ and should only name ones that are built:
 - **Your own times and quiet hours:** add message times such as 3:33 or 4:44, with
   or without the free schedules, and set a daily period without messages, under
   Customize in Settings. If Plus is refunded, these choices are kept but not used.
+- **Home and lock screen widgets:** see the current message on the home screen, and
+  on the lock screen of iPhones with iOS 16 or later. A tap opens the message.
 
 ## Development
 
@@ -48,6 +50,17 @@ it works offline: read `plusOwned` from `UserSettings`.
   the app; Google Play only stops listing the purchase, so Plus stays unlocked
   after a refund there.
 - Only Restore Purchase may show an App Store sign-in prompt.
+
+### Widgets
+
+The widgets are native: `MessageWidget.kt` with Glance on Android, and
+`ios/MessageWidget` with WidgetKit on iOS. After each queue refill, `WidgetUpdater`
+sends them the current message and the planned ones with their times, so they
+change without the app being opened. When those run out, the last one stays.
+Without Plus they only get an invitation to the Plus screen.
+
+On iOS the app and the widget share data through the App Group
+`group.com.iGurgi.angelMessages`, which both need when they are signed.
 
 ## Branches and releases
 

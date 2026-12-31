@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../../home_widget/application/widget_updater.dart';
 import '../../messages/application/message_providers.dart';
 import '../../notifications/application/notification_providers.dart';
 
@@ -46,8 +47,13 @@ void backgroundRefreshDispatcher() {
   });
 }
 
-/// Syncs, then refills the queue whether or not the sync worked.
+/// Syncs, then refills the queue whether or not the sync worked, and updates
+/// the widgets even if notifications failed.
 Future<void> runBackgroundRefresh(ProviderContainer container) async {
   await container.read(messageSyncServiceProvider).sync();
-  await container.read(notificationPlannerProvider).refill();
+  try {
+    await container.read(notificationPlannerProvider).refill();
+  } finally {
+    await container.read(widgetUpdaterProvider).update();
+  }
 }

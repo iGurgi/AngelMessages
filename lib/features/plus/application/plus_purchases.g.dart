@@ -136,7 +136,7 @@ final class PlusPurchasesProvider
   }
 }
 
-String _$plusPurchasesHash() => r'e463f9898ef0ba4aed7419dc7861589302aecefe';
+String _$plusPurchasesHash() => r'2cbd0ead72e83e68ddc99b50001a483e3a274dcc';
 
 /// Buys and restores Plus, and stores whether it is owned. Reading this starts
 /// listening to the store.

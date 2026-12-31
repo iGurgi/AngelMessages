@@ -117,7 +117,7 @@ class NotificationPlanner {
   Future<void> _deliverPlan() async {
     final status = await _gateway.status();
     final planned = status.enabled
-        ? await _plannedNotifications()
+        ? await plannedNotifications()
         : const <ScheduledNotification>[];
 
     // Cancel first, so that the queue never exceeds the iOS limit.
@@ -132,7 +132,8 @@ class NotificationPlanner {
     }
   }
 
-  Future<List<ScheduledNotification>> _plannedNotifications() async {
+  /// Everything planned, in order, whether or not notifications are on.
+  Future<List<ScheduledNotification>> plannedNotifications() async {
     final query = _db.select(_db.plannedSlots).join([
       leftOuterJoin(
         _db.messages,

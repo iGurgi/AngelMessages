@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
+import '../../home_widget/application/widget_updater.dart';
 import '../../messages/application/favorites.dart';
 import '../../messages/application/message_providers.dart';
 import '../../messages/domain/message_sync_result.dart';
@@ -15,8 +16,8 @@ import 'notification_providers.dart';
 
 part 'app_refresher.g.dart';
 
-/// Keeps messages, notifications and the screens up to date while the app is
-/// open.
+/// Keeps messages, notifications, widgets and the screens up to date while the
+/// app is open.
 @Riverpod(keepAlive: true)
 class AppRefresher extends _$AppRefresher {
   static const _retryDelay = Duration(minutes: 1);
@@ -43,7 +44,8 @@ class AppRefresher extends _$AppRefresher {
     return result;
   }
 
-  /// Marks past slots as shown, refills the queue and updates the screens.
+  /// Marks past slots as shown, refills the queue and updates the screens and
+  /// widgets.
   Future<void> refresh() async {
     final planner = ref.read(notificationPlannerProvider);
     try {
@@ -59,6 +61,8 @@ class AppRefresher extends _$AppRefresher {
       );
     }
     if (!ref.mounted) return;
+    // The screens don't have to wait for the widgets.
+    unawaited(ref.read(widgetUpdaterProvider).update());
     ref
       ..invalidate(currentMessageProvider)
       // The background task may have corrected their text.
