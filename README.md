@@ -12,9 +12,10 @@ app offered before Plus stays free. `plusFeatures` in
 `lib/features/plus/domain/plus_feature.dart` lists the extras on the Plus screen,
 and should only name ones that are built:
 
-- **Your own times and quiet hours:** add message times such as 3:33 or 4:44, with
-  or without the free schedules, and set a daily period without messages, under
-  Customize in Settings. If Plus is refunded, these choices are kept but not used.
+- **Your own times and quiet hours:** add up to 10 message times such as 3:33 or
+  4:44, with or without the free schedules, and set a daily period without
+  messages, under Customize in Settings. If Plus is refunded, these choices are
+  kept but not used.
 
 ## Development
 

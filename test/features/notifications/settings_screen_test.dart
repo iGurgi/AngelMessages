@@ -394,6 +394,50 @@ void main() {
       await stop(tester, app);
     });
 
+    testWidgets('adding a time that is already there says so', (tester) async {
+      final app = await showOwned(tester, times: [early]);
+      await tap(tester, find.text('Add your own time'));
+      await pick(tester, 'Add a time', 3, 33, 'AM');
+      expect(find.text('You already have that time.'), findsOneWidget);
+      expect((await saved(app)).customTimes, [early]);
+      await stop(tester, app);
+    });
+
+    testWidgets('the number of times is limited', (tester) async {
+      const limit = 'You can add up to 10 times. Remove one to add another.';
+      final app = await showOwned(
+        tester,
+        times: [
+          for (var i = 0; i < UserSettings.maxCustomTimes; i++)
+            (hour: 3, minute: i),
+        ],
+      );
+      await tap(tester, find.text('Add your own time'));
+      expect(find.text(limit), findsOneWidget);
+      expect(find.text('Add a time'), findsNothing);
+
+      // A full list can still be changed.
+      await tap(tester, find.text('3:00 AM'));
+      await pick(tester, 'Change this time', 3, 33, 'AM');
+      expect(
+        (await saved(app)).customTimes,
+        allOf(hasLength(UserSettings.maxCustomTimes), contains(early)),
+      );
+
+      await tap(tester, find.byTooltip('Remove 3:33 AM'));
+      await tap(tester, find.text('Add your own time'));
+      await pick(tester, 'Add a time', 4, 44, 'AM');
+      expect(find.text(limit), findsNothing);
+      expect(
+        (await saved(app)).customTimes,
+        allOf(
+          hasLength(UserSettings.maxCustomTimes),
+          contains((hour: 4, minute: 44)),
+        ),
+      );
+      await stop(tester, app);
+    });
+
     testWidgets('both free schedules can be off with a custom time', (
       tester,
     ) async {
