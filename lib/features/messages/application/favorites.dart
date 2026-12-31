@@ -7,11 +7,15 @@ import 'message_providers.dart';
 
 part 'favorites.g.dart';
 
-/// A change that is still being stored. [favorite] is null for a removal.
+/// A change that the database has not reported yet. [favorite] is null for a
+/// removal.
 class _Change {
   _Change(this.favorite);
 
   final Favorite? favorite;
+
+  /// Whether the change has been stored. The database reports it separately.
+  bool isStored = false;
 }
 
 /// The user's favorites, newest first. Every heart and the Favorites screen
@@ -29,15 +33,25 @@ class Favorites extends _$Favorites {
   Stream<List<Favorite>> build() =>
       ref.watch(messageRepositoryProvider).watchFavorites().map((stored) {
         _stored = stored;
+        // An older report can still arrive after a change has been stored.
+        _changes.removeWhere(
+          (id, change) =>
+              change.isStored &&
+              (change.favorite != null) == (_storedFavorite(id) != null),
+        );
         return _withChanges();
       });
 
   Future<void> save(Message message) =>
       restore(Favorite(message: message, savedAt: _nextTime()));
 
-  /// Puts back a removed favorite at its old place.
+  /// Puts back a removed favorite at its old place. One that has been saved
+  /// again since then stays where it is.
   Future<void> restore(Favorite favorite) {
     final id = favorite.message.id;
+    if (state.value?.any((f) => f.message.id == id) ?? false) {
+      return Future.value();
+    }
     final repository = ref.read(messageRepositoryProvider);
     return _change(
       id,
@@ -75,8 +89,12 @@ class Favorites extends _$Favorites {
     _lastWrite = stored.then((_) {}, onError: (_) {});
     try {
       await stored;
-      // The database now reports the new list.
-      if (identical(_changes[id], change)) _changes.remove(id);
+      change.isStored = true;
+      // Usually the report comes later, and removes the change then.
+      if (identical(_changes[id], change) &&
+          _storedFavorite(id)?.savedAt == change.favorite?.savedAt) {
+        _changes.remove(id);
+      }
     } catch (_) {
       if (identical(_changes[id], change)) {
         _changes.remove(id);
@@ -85,6 +103,9 @@ class Favorites extends _$Favorites {
       rethrow;
     }
   }
+
+  Favorite? _storedFavorite(String id) =>
+      _stored.where((f) => f.message.id == id).firstOrNull;
 
   List<Favorite> _withChanges() => [
     for (final favorite in _stored)
