@@ -93,6 +93,43 @@ void main() {
       expect(await stored(), ['c', 'b', 'a']);
     });
 
+    test('leaves a favorite that was saved again in its place', () async {
+      await favorites.save(testMessage('a'));
+      await favorites.save(testMessage('b'));
+      await pumpEventQueue();
+      final Favorite removed = app.container
+          .read(favoritesProvider)
+          .requireValue[1];
+      await favorites.remove('a');
+      await favorites.save(testMessage('a'));
+      await favorites.restore(removed);
+      expect(shown(), ['a', 'b']);
+      await pumpEventQueue();
+      expect(shown(), ['a', 'b']);
+      expect(await stored(), ['a', 'b']);
+    });
+
+    test('keeps a finished change when another follows at once', () async {
+      final lists = <List<String>>[];
+      app.container.listen(favoritesProvider, (_, _) => lists.add(shown()));
+      await favorites.save(testMessage('a'));
+      await favorites.save(testMessage('b'));
+      await favorites.remove('a');
+      await favorites.save(testMessage('c'));
+      await pumpEventQueue();
+      // The database may report a list that is already shown.
+      final changes = [
+        for (final (index, list) in lists.indexed)
+          if (index == 0 || list.join() != lists[index - 1].join()) list,
+      ];
+      expect(changes, [
+        ['a'],
+        ['b', 'a'],
+        ['b'],
+        ['c', 'b'],
+      ]);
+    });
+
     test('ends with the last of several quick changes', () async {
       await Future.wait([
         favorites.save(testMessage('a')),

@@ -45,6 +45,11 @@ Future<bool> saveMessageTimes(
   return false;
 }
 
+void _showMessage(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+
 String _format(BuildContext context, TimeOfDaySlot time) =>
     TimeOfDay(hour: time.hour, minute: time.minute).format(context);
 
@@ -192,12 +197,26 @@ class _AddTimeTile extends ConsumerWidget {
   );
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
+    List<TimeOfDaySlot> times() =>
+        ref.read(settingsProvider).value?.customTimes ?? const [];
+    if (times().length >= UserSettings.maxCustomTimes) {
+      _showMessage(
+        context,
+        'You can add up to ${UserSettings.maxCustomTimes} times. Remove one to '
+        'add another.',
+      );
+      return;
+    }
     final picked = await _pickTime(
       context,
       initial: (hour: 3, minute: 33),
       title: 'Add a time',
     );
     if (picked == null || !context.mounted) return;
+    if (times().contains(picked)) {
+      _showMessage(context, 'You already have that time.');
+      return;
+    }
     await saveMessageTimes(
       context,
       () => ref
@@ -265,15 +284,10 @@ class _QuietHoursTiles extends ConsumerWidget {
     );
     if (end == null || !context.mounted) return;
     if (start == end) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Quiet hours were not changed. Choose a different start and end.',
-            ),
-          ),
-        );
+      _showMessage(
+        context,
+        'Quiet hours were not changed. Choose a different start and end.',
+      );
       return;
     }
     await _save(context, ref, QuietHours(start: start, end: end));

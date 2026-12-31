@@ -48,7 +48,7 @@ final class FavoritesProvider
   Favorites create() => Favorites();
 }
 
-String _$favoritesHash() => r'bf9e0a276aedaedbba713618e6b169acd43633f6';
+String _$favoritesHash() => r'6ed57f04854966162392fb13ef12e30adb434e34';
 
 /// The user's favorites, newest first. Every heart and the Favorites screen
 /// read this list, so they always agree.
