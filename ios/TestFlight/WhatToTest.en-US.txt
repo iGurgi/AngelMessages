@@ -1,9 +1,11 @@
 Please try these in this build:
 
-- In Settings, under Extras, open Angel Messages Plus and unlock it. Purchases in TestFlight builds are free. If you can't unlock it, please tell us what the screen says, and skip the next three steps.
+- In Settings, under Extras, open Angel Messages Plus and unlock it. Purchases in TestFlight builds are free. If you can't unlock it, please tell us what the screen says, and skip the steps about Customize and widgets.
 - In Settings, open Customize and tap "Add your own time" to add a time a few minutes from now. Check that a message arrives then. Try changing and removing times too.
 - Add a time you already have, and check that the app tells you so. You can add up to 10 times.
 - In Customize, turn on Quiet hours and choose a start and an end. Check that no messages arrive between them, including overnight, and that messages arrive again afterwards.
+- Add the Angel Messages widget to your home screen, in the small and medium sizes. With iOS 16 or later, add it to your lock screen too. Check that it shows the same message as the Today screen and changes at the next message time without opening the app.
+- Tap the widget and check that the app opens the message it showed.
 - If you already had the app installed, check that it opens normally after updating and that your favorites and earlier settings are still there.
 
 If you haven't tried these earlier features yet, please try them too:

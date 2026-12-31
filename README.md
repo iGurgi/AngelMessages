@@ -138,7 +138,9 @@ keyPassword=your-password
 3. Use Play App Signing when creating the app in Play Console. Google then keeps the
    key that signs what users install, and a lost upload key can be replaced.
 
-Then build the bundle, with a higher build number for every upload:
+Then build the bundle, with a higher build number for every upload. Release builds
+need Java 21 or later, because Android's lint check crashes on Java 17. `flutter
+doctor -v` shows which Java is used:
 
 ```sh
 flutter build appbundle --release --build-number=2 \
